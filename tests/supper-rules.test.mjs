@@ -1,9 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createState, reduce, view } from "../server/supper/rules.ts";
+import {
+  activePlating,
+  createState,
+  reduce,
+  view,
+} from "../server/supper/rules.ts";
 import { stops, terminals, garnishes, wishes } from "../server/supper/menu.ts";
 
 import { trolleyAnswer } from "../server/supper/trolley.ts";
+import { platingHint } from "../server/supper/plating.ts";
 
 let nonce = 0;
 function packet(state, role, label, value) {
@@ -80,6 +86,20 @@ function tray(s) {
       assert.ok(view(s, p).note.includes(pitch));
       s = play(s, c, pitch + " bell");
     }
+  }
+  while (activePlating(s)) {
+    const board = activePlating(s);
+    const controls = [0, 1].map((role) => {
+      const move = platingHint(board, role);
+      return (
+        move &&
+        view(s, role).controls.find((c) =>
+          c.key.endsWith("/place/" + move.piece + ":" + move.cell),
+        )
+      );
+    });
+    assert.ok(controls[0] && controls[1], "both chefs build the plate");
+    s = simultaneous(s, controls[0].label, controls[1].label, c);
   }
   const carries = [0, 1].map(
     (r) =>

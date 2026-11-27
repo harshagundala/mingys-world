@@ -414,6 +414,7 @@ export default function App() {
         }
       >
         <Play
+          room={snapshot.room}
           state={snapshot.state}
           role={snapshot.role}
           connected={snapshot.status === "connected"}

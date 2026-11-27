@@ -17,6 +17,15 @@ import {
 } from "./trolley.ts";
 import type { TrolleyState } from "./trolley.ts";
 
+import {
+  createPlating,
+  normalizePlating,
+  placeFood,
+  platingDesigns,
+  platingMoves,
+} from "./plating.ts";
+import type { PlatingState } from "./plating.ts";
+
 export type Role = 0 | 1;
 type Pair<T> = [T, T];
 export type SupperPhase =
@@ -29,7 +38,8 @@ export type ControlKind =
   | "pass"
   | "ring"
   | "toast"
-  | "dedicate";
+  | "dedicate"
+  | "place";
 export type SupperControl = {
   key: string;
   label: string;
@@ -43,7 +53,12 @@ export type SupperAction = {
   value?: number;
   text?: string;
 };
-export type Plate = { guest: string; dish: string; stars: number };
+export type Plate = {
+  guest: string;
+  dish: string;
+  stars: number;
+  arrangement?: PlatingState;
+};
 export type SupperView = {
   phase: SupperPhase;
   revision: number;
@@ -75,6 +90,7 @@ export type SupperView = {
   toast: string[];
 };
 type Work = {
+  plating?: PlatingState;
   step: Pair<number>;
   called: Pair<boolean>;
   mistakes: Pair<number>;
@@ -146,7 +162,7 @@ const bands = [
   ["Low", "High", "Low"],
   ["High", "Low", "High"],
 ];
-const cue = (s: SupperState) => bands[ticketIndex(s)];
+export const hatchBellCode = (s: SupperState) => bands[ticketIndex(s)];
 const label = (s: SupperState) => terminals[ticketIndex(s)];
 const readyToPass = (s: SupperState) => s.work.step.every((n) => n === 2);
 
@@ -180,7 +196,8 @@ type Command =
   | "next"
   | "wish"
   | "dedicate"
-  | "trolley";
+  | "trolley"
+  | "place";
 type Option = SupperControl & { command: Command; arg: string };
 type Task = { heading: string; instruction: string; controls: Option[] };
 function options(s: SupperState, role: Role) {
@@ -223,6 +240,19 @@ function candidates(
   ].slice(0, count);
   const rotation = (index + at + 1) % labels.length;
   return [...labels.slice(rotation), ...labels.slice(0, rotation)];
+}
+
+export function activePlating(s: SupperState): PlatingState | null {
+  if (
+    s.phase !== "service" ||
+    s.receipt ||
+    s.work.handoff !== 2 ||
+    s.work.carried.some(Boolean) ||
+    (s.stop === 2 && s.work.bells < hatchBellCode(s).length)
+  )
+    return null;
+  const board = normalizePlating(s.work.plating, current(s).food, kitchen(s));
+  return board && !board.complete ? board : null;
 }
 
 function kitchenTask(s: SupperState, role: Role): Task {
@@ -338,8 +368,8 @@ function kitchenTask(s: SupperState, role: Role): Task {
       controls: [opt("finish", ticket.finish[1], ticket.finish[0])],
     };
   }
-  if (s.stop === 2 && w.bells < cue(s).length) {
-    const sequence = cue(s);
+  if (s.stop === 2 && w.bells < hatchBellCode(s).length) {
+    const sequence = hatchBellCode(s);
     if (pantry)
       return {
         heading: "Signal through the tunnel",
@@ -361,6 +391,24 @@ function kitchenTask(s: SupperState, role: Role): Task {
         ".",
       controls: ["Low", "High"].map((pitch) =>
         opt("bell", pitch + " bell", "ring", w.bells + "-" + pitch),
+      ),
+    };
+  }
+  const board = activePlating(s);
+  if (board) {
+    const design = platingDesigns[board.recipe];
+    return {
+      heading: design.name,
+      instruction: design.request,
+      controls: platingMoves(board, role).map(({ piece, cell }) =>
+        opt(
+          "place",
+          cell < 0
+            ? "Lift " + design.pieces[piece]
+            : design.pieces[piece] + " · " + design.positions[cell].name,
+          "place",
+          piece + ":" + cell,
+        ),
       ),
     };
   }
@@ -498,7 +546,7 @@ function note(s: SupperState, role: Role) {
   )
     return "Blue twine tag for the pantry · " + label(s);
   if (s.stop === 2 && pantry && s.work.handoff === 2 && s.work.bells < 3)
-    return "Hatch code for the stove · " + cue(s).join(" · ");
+    return "Hatch code for the stove · " + hatchBellCode(s).join(" · ");
   if (s.work.step[peer(role)] === 0)
     return pantry
       ? "Tell the stove · " + t.stove
@@ -507,6 +555,10 @@ function note(s: SupperState, role: Role) {
 }
 
 function fingerprint(s: SupperState, role: Role) {
+  // Disjoint placements remain valid even as the other cook occupies a spot.
+  // The reducer checks the destination and the cook's revision again on receipt.
+  const board = activePlating(s);
+  if (board) return "plating/" + board.recipe;
   return task(s, role)
     .controls.filter((c) => c.command !== "call")
     .map((c) => c.key)
@@ -686,12 +738,21 @@ function commit(
       w.garnish = op.arg;
       w.handoff = 1;
       break;
-    case "finish":
+    case "finish": {
+      const board = createPlating(t.food, kitchen(s));
+      if (board) w.plating = board;
       w.handoff = 2;
       w.finesse[role] ||= result;
       break;
+    }
+    case "place": {
+      const [piece, cell] = op.arg.split(":").map(Number);
+      const board = activePlating(s);
+      if (board) w.plating = placeFood(board, role, { piece, cell });
+      break;
+    }
     case "bell":
-      if (op.arg === w.bells + "-" + cue(s)[w.bells]) {
+      if (op.arg === w.bells + "-" + hatchBellCode(s)[w.bells]) {
         w.bells++;
         break;
       }
@@ -703,6 +764,7 @@ function commit(
       if (w.carried.every(Boolean)) {
         s.ledger.push({
           guest: t.guest,
+          ...(w.plating?.complete ? { arrangement: w.plating } : {}),
           dish: t.dish + (w.garnish ? " with " + w.garnish.toLowerCase() : ""),
           stars:
             1 +

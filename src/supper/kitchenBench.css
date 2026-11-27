@@ -1,0 +1,730 @@
+.cook-bench {
+  --brass: #c6a15e;
+  --pine: #304e3a;
+  width: 100%;
+  min-width: 0;
+  color: #293c2d;
+}
+.cook-bench button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  user-select: none;
+}
+.cook-bench button:focus-visible {
+  outline: 3px solid #79c2de;
+  outline-offset: 2px;
+  z-index: 12;
+}
+.cook-bench button:disabled {
+  cursor: default;
+}
+.cook-stage {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  height: clamp(162px, 21vw, 237px);
+  border: 1px solid #695036;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px #e3ba7738,
+    0 2px 5px #32221728;
+  background-color: #745735;
+  background-image:
+    linear-gradient(115deg, #f0d6ad20, #3a291b22),
+    url("/supper/workbench/walnut.webp");
+  background-position: center;
+  background-size: cover;
+}
+/* Only utensils and ingredients with an action participate in hit testing.
+   WebKit can promote the painted sauce spiral to its own composited layer. */
+.cook-stage * {
+  pointer-events: none;
+}
+.cook-stage button[data-work-part] {
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 3;
+}
+.cook-stage button[data-work-part]:focus-visible {
+  z-index: 8;
+}
+.cook-stage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px #402c1b32;
+  border-radius: inherit;
+}
+.cook-stage button {
+  transition:
+    filter 0.18s,
+    box-shadow 0.18s,
+    background-color 0.18s,
+    transform 0.18s;
+}
+.cook-direction {
+  font-size: 13px;
+  line-height: 1.44;
+  margin: 8px 0 0 !important;
+  color: #435344;
+  min-height: 1.4em;
+}
+.cook-help,
+.cook-lift {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  border: 1px solid #af976e;
+  border-radius: 4px;
+  color: #344d38;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f8efd9;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 6px 11px;
+}
+.cook-help:hover,
+.cook-lift:hover {
+  background: #f2dfb9;
+}
+.cook-lift[data-ready="true"] {
+  background: #34543d;
+  color: #fff0cf;
+  border-color: #34543d;
+}
+.cook-cutting-surface,
+.cook-pastry-surface,
+.cook-pan-surface,
+.cook-pour-surface {
+  position: absolute;
+  inset: 0;
+}
+.cook-cutting-surface {
+  margin: 5% 5%;
+  border-radius: 12% 7% 9% 5% / 10% 10% 9% 8%;
+  border: 2px solid #b99d6a;
+  box-shadow:
+    inset 0 0 0 3px #997a4a,
+    inset 0 0 20px #77573570,
+    0 3px 5px #2e251d7a;
+  background-color: #bca173;
+  background-image:
+    linear-gradient(135deg, #f1d4aaa6, #dbc18e88),
+    url("/supper/workbench/walnut.webp");
+  background-size: cover;
+  background-position: center;
+}
+.cook-cut-food,
+.cook-cut-locations {
+  position: absolute;
+  inset: 7% 9%;
+}
+.cook-cut-food {
+  filter: drop-shadow(0 3px 2px #47382062);
+}
+.cook-cut-food img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.25s;
+  pointer-events: none;
+}
+.cook-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  max-width: 23%;
+  padding: 0;
+  transform: translateX(-50%);
+  border: none;
+  background: transparent;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  cursor: crosshair !important;
+}
+.cook-seam span {
+  display: grid;
+  place-content: center;
+  border: 1px solid #f0d89c;
+  background: #34503b;
+  border-radius: 4px;
+  width: 25px;
+  height: 24px;
+  color: #fff4d8;
+  box-shadow: 0 1px 2px #2f2b1e66;
+  z-index: 1;
+}
+.cook-seam i {
+  position: absolute;
+  top: 22px;
+  height: calc(100% - 27px);
+  width: 1px;
+  border-left: 2px dashed #fff3cc;
+  filter: drop-shadow(1px 0 0 #494732);
+  transition: opacity 0.2s;
+}
+.cook-seam[data-done="true"] span {
+  background: #647852;
+}
+.cook-seam[data-done="true"] i {
+  opacity: 0;
+}
+.cook-seam:hover:not(:disabled) span,
+.cook-stir-point:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px #f3d69b8a;
+}
+.cook-pastry-surface {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    ellipse at center,
+    #e3c99850 15%,
+    transparent 65%
+  );
+}
+.cook-dough {
+  position: relative;
+  height: 91%;
+  aspect-ratio: 1.25;
+  max-width: 95%;
+  filter: drop-shadow(0 4px 2px #38291865);
+}
+.cook-dough > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cook-filling {
+  position: absolute;
+  inset: 25% 22% 20%;
+  border-radius: 45% 55% 47% 50%;
+  box-shadow: inset 0 0 12px #6e350b88;
+  background: #a26134 url("/supper/workbench/apple-butter.webp") center / cover;
+}
+.cook-dough-pie .cook-filling {
+  background: #913f32 url("/supper/workbench/relish.webp") center / cover;
+}
+.cook-dough-tart .cook-filling {
+  background: repeating-radial-gradient(
+    ellipse at 50% 70%,
+    #c4944d 0 3px,
+    #e6c681 4px 10px
+  );
+}
+.cook-folded-edge {
+  position: absolute;
+  inset: 15% 45% 9% 5%;
+  background: #d5b47e url("/supper/workbench/dough.webp") center/230% 170%;
+  border-radius: 65% 26% 35% 53%;
+  box-shadow: 2px 2px 3px #73552580;
+  transform-origin: 30% 53%;
+  animation: cook-fold 0.28s ease-out both;
+  pointer-events: none;
+}
+.cook-folded-edge.edge-1 {
+  inset: 4% 14% 48% 15%;
+  border-radius: 64% 45% 28% 22%;
+  transform-origin: 50% 30%;
+}
+.cook-folded-edge.edge-2 {
+  inset: 17% 5% 10% 44%;
+  transform-origin: 70% 53%;
+  border-radius: 27% 55% 61% 30%;
+}
+@keyframes cook-fold {
+  from {
+    opacity: 0.6;
+    scale: 0.7 1;
+  }
+  to {
+    opacity: 1;
+    scale: 1 1;
+  }
+}
+.cook-edge,
+.cook-seal,
+.cook-stir-point,
+.cook-pan-piece {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+}
+.cook-edge {
+  width: 43px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+}
+.cook-edge span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #e6d298;
+  background: #5f5b46;
+  color: #fbf1cd;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font:
+    600 12px/1 DM,
+    sans-serif;
+  box-shadow: 0 2px 4px #4f391c55;
+}
+.cook-edge[data-next="true"] span,
+.cook-seal[data-ready="true"] {
+  background: #30553b;
+  color: #fff7db;
+  box-shadow: 0 0 0 3px #f6d681b0;
+}
+.cook-edge[data-done="true"] span {
+  background: #bfb489;
+  color: #43513b;
+}
+.cook-seal {
+  left: 50%;
+  top: 57%;
+  display: grid;
+  justify-items: center;
+  place-content: center;
+  gap: 2px;
+  width: 58px;
+  height: 52px;
+  border: 1px dashed #e5d098;
+  border-radius: 27%;
+  color: #fff5d8;
+  background: #433a27bd;
+  font-size: 10px;
+  font-weight: 600;
+  z-index: 2;
+}
+.cook-pan-surface {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    #372d2390 12%,
+    transparent 70%
+  );
+}
+.cook-skillet {
+  position: relative;
+  width: min(78%, 320px);
+  height: 84%;
+  border-radius: 50%;
+  border: 5px solid #846f50;
+  outline: 1px solid #342a21;
+  box-shadow:
+    inset 0 0 0 2px #cead75,
+    inset 0 0 0 7px #4e4537,
+    0 3px 0 2px #4e3a27,
+    0 5px 8px #30211494;
+}
+.cook-skillet:before {
+  content: "";
+  position: absolute;
+  top: 32%;
+  left: 97%;
+  height: 13%;
+  width: 32%;
+  border: 1px solid #56462d;
+  border-radius: 12px 6px 6px 12px;
+  rotate: -10deg;
+  transform-origin: left;
+  z-index: -1;
+  background: linear-gradient(#a99571, #6d5d48 30%, #514638 61%, #80725b);
+  box-shadow: 2px 3px 3px #392a1b70;
+}
+.cook-bowl {
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 37%,
+      #6445205c 81%,
+      #3f2f26aa
+    ),
+    linear-gradient(110deg, #ffdaa3aa, #d6ae7a5e),
+    url("/supper/workbench/stock.webp") center / cover,
+    var(--sauce);
+}
+.cook-swirl {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  opacity: calc(0.25 + var(--blended) * 0.5);
+  background: repeating-radial-gradient(
+    ellipse at 44% 46%,
+    transparent 0 10%,
+    #e7c68077 11% 13%,
+    transparent 14% 20%
+  );
+  transform: rotate(calc(-8deg + var(--blended) * 48deg));
+  transition:
+    transform 0.4s,
+    opacity 0.3s;
+}
+.cook-whip {
+  position: absolute;
+  inset: 19% 24%;
+  width: 52%;
+  height: 63%;
+  object-fit: contain;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.cook-stir-trail {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  fill: none;
+  stroke: #fff1b8a6;
+  stroke-width: 1.5px;
+  stroke-dasharray: 2.5 2.5;
+  pointer-events: none;
+}
+.cook-stir-point {
+  width: 43px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+}
+.cook-stir-point i {
+  position: absolute;
+  width: 52%;
+  height: 45%;
+  background: url("/supper/workbench/butter.webp") center/contain no-repeat;
+  filter: drop-shadow(0 2px 2px #926727);
+}
+.cook-fleck-pepper i {
+  background:
+    radial-gradient(circle at 32% 33%, #5e4830 0 13%, transparent 16%),
+    radial-gradient(circle at 67% 53%, #302a20 0 16%, transparent 19%),
+    radial-gradient(circle at 41% 71%, #4d3f30 0 15%, transparent 18%);
+}
+.cook-fleck-sugar i {
+  background: radial-gradient(
+    ellipse at 49% 53%,
+    #faf1da 0 26%,
+    #d6b788 68%,
+    transparent 72%
+  );
+}
+.cook-stir-point[data-next="true"] {
+  border: 1px dashed #fff0bc;
+  border-radius: 50%;
+  background: #4f572455;
+}
+.cook-stir-point[data-next="true"] svg {
+  position: absolute;
+  right: -3px;
+  top: -8px;
+  color: #fff5cf;
+  stroke-width: 2.2px;
+  background: #3f5a40;
+  border-radius: 50%;
+  padding: 3px;
+  box-sizing: content-box;
+}
+.cook-stir-point[data-done="true"] {
+  color: #6f723b;
+  opacity: 0.75;
+}
+.cook-pour-surface {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(ellipse at 55% 60%, #e2bd8555, transparent 65%);
+}
+.cook-ladle-rack,
+.cook-cups {
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 9%, 60px);
+  width: 100%;
+}
+.cook-ladle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #9f8e64;
+  border-radius: 6px;
+  min-height: 39px;
+  min-width: 88px;
+  padding: 4px 8px;
+  background: #e8d6b2;
+  color: #3e402f;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px #3228184d;
+}
+.cook-ladle[aria-pressed="true"] {
+  background: #3d5940;
+  color: #fff1d1;
+  border-color: #ead1a1;
+}
+.cook-ladle i {
+  position: relative;
+  width: 20px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid #8c7758;
+  background: radial-gradient(
+    ellipse at 42% 24%,
+    #f4cd94,
+    #d99b56 24%,
+    #976635 48%,
+    #bba176 65%,
+    #ede0bc 72%,
+    #736043
+  );
+  margin-right: 3px;
+  transform: rotate(-38deg);
+}
+.cook-ladle i:before {
+  position: absolute;
+  content: "";
+  width: 6px;
+  height: 13px;
+  left: 7px;
+  top: -10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8c7756, #f2dcb5 50%, #8c7756);
+}
+.cook-ladle-2 i {
+  scale: 1.12;
+}
+.cook-cup {
+  position: relative;
+  width: 36%;
+  max-width: 148px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #fff4d9;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px #2b211a;
+}
+.cook-cup > span {
+  border-radius: 3px;
+  background: #3d3427cc;
+  padding: 2px 7px;
+}
+.cook-enamel {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70%;
+  height: clamp(48px, 6vw, 74px);
+  border: 4px solid #d3cdb4;
+  border-radius: 16% 16% 36% 36%;
+  box-shadow:
+    0 0 0 2px #344a44,
+    inset 0 0 9px #473f3088,
+    0 4px 3px #47382766;
+  background: linear-gradient(
+    90deg,
+    #9eafa3,
+    #d9ddce 26%,
+    #e7e5ce 55%,
+    #94a398
+  );
+}
+.cook-enamel:before {
+  content: "";
+  position: absolute;
+  left: 98%;
+  top: 12%;
+  width: 20%;
+  height: 47%;
+  border: 4px solid #d3cdb4;
+  border-left: 0;
+  border-radius: 0 65% 65% 0;
+  box-shadow: 1px 1px 0 #576659;
+}
+.cook-enamel b {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--level);
+  border-radius: 45% 38% 29% 32% / 8% 8% 34% 34%;
+  transition: height 0.25s;
+  background:
+    linear-gradient(90deg, #73501e66, transparent 48%, #523b2755), var(--stock);
+  border-top: 2px solid #e2bd71;
+}
+.cook-enamel em {
+  position: relative;
+  display: grid;
+  place-content: center;
+  font:
+    600 12px/1 DM,
+    sans-serif;
+  background: #344b3dcf;
+  color: #fff4d5;
+  border-radius: 8px;
+  padding: 5px 7px;
+  text-shadow: none;
+}
+.cook-cup[data-done="true"] .cook-enamel em {
+  background: #35583b;
+}
+.cook-fry-pan {
+  background: radial-gradient(
+    ellipse at 36% 40%,
+    #6d695b 0%,
+    #4a483f 35%,
+    #37382f 67%,
+    #2c2e28 80%
+  );
+}
+.cook-pan-piece {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  width: 30%;
+  height: 43%;
+  border: none;
+  background: transparent;
+  color: #fff0cd;
+}
+.cook-pan-piece img {
+  width: 85%;
+  height: 72%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px #221e18aa);
+  transform: rotate(var(--angle));
+  animation: cook-turn 0.24s ease-out;
+  pointer-events: none;
+}
+.cook-pan-piece[data-side="pale"] img {
+  filter: saturate(0.48) brightness(1.32) contrast(0.82)
+    drop-shadow(0 2px 2px #211c16b0);
+}
+.cook-pan-piece span {
+  display: block;
+  font:
+    600 10px/1.2 DM,
+    sans-serif;
+  border: 1px solid #ae9b70;
+  border-radius: 7px;
+  background: #3f3a2fdf;
+  color: #fff5d7;
+  padding: 1px 5px;
+}
+.cook-pan-piece[data-side="golden"] span {
+  color: #f3c987;
+  border-color: #a8834c;
+}
+@keyframes cook-turn {
+  0% {
+    transform: translateY(-5px) rotate(var(--angle)) scaleY(0.58);
+  }
+  100% {
+    transform: rotate(var(--angle));
+  }
+}
+@media (max-width: 640px) {
+  .cook-stage {
+    height: 185px;
+  }
+  .cook-skillet {
+    width: min(78%, 260px);
+  }
+  .cook-direction {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cook-bench *,
+  .cook-bench *:before,
+  .cook-bench *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.cook-grip {
+  position: absolute;
+  left: var(--grip-x);
+  top: var(--grip-y);
+  z-index: 15;
+  width: 22px;
+  height: 38px;
+  transform: translate(-50%, -50%) rotate(33deg);
+  filter: drop-shadow(2px 4px 2px #37291c55);
+}
+.cook-grip i {
+  position: absolute;
+  inset: 0;
+  border-radius: 45% 45% 48% 48%;
+  background: radial-gradient(
+    ellipse at 48% 45%,
+    #6b452a 10%,
+    #ab8152 65%,
+    #e4bd83 80%,
+    #865f3f
+  );
+  border: 1px solid #795d37;
+}
+.cook-grip:before {
+  content: "";
+  position: absolute;
+  bottom: 85%;
+  left: 37%;
+  height: 52px;
+  width: 26%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7e5835, #c59a69 55%, #79573b);
+}
+.cook-grip-pour i,
+.cook-grip-flip i,
+.cook-grip-chop i {
+  background: linear-gradient(
+    108deg,
+    #d4d1be,
+    #988f72 35%,
+    #f0e7c8 68%,
+    #8f8b76
+  );
+}
+.cook-grip-flip i {
+  border-radius: 3px 3px 45% 45%;
+}
+.cook-grip-chop i {
+  inset: -4px -5px 0 0;
+  border-radius: 1px 0 55% 10%;
+}
+.cook-grip-knead {
+  width: 57px;
+  height: 38px;
+}
+.cook-grip-knead i {
+  border-radius: 60% 45% 22% 30%;
+  background: #dbc296 url("/supper/workbench/dough.webp") center/cover;
+}
+.cook-grip-knead:before {
+  display: none;
+}

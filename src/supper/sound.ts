@@ -92,6 +92,13 @@ class DiningCarSound {
       return;
     const when = this.ctx.currentTime + 0.005;
     const kind: string = (event as CustomEvent).detail;
+    if (kind === "bell-low" || kind === "bell-high") {
+      const pitch = kind === "bell-low" ? 67 : 79;
+      this.note(pitch, when, 1.08, 0.17);
+      this.note(pitch + 19.1, when, 0.52, 0.047);
+      this.note(pitch + 27.2, when, 0.29, 0.035);
+      return;
+    }
     const notes =
       kind === "serve"
         ? [67, 72, 76]

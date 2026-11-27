@@ -41,7 +41,8 @@
   outline: 3px solid #b56527;
   outline-offset: 3px;
 }
-.gt-play button:active:not(:disabled) {
+.gt-action:active:not(:disabled),
+.gt-call:active:not(:disabled) {
   transform: translateY(1px);
 }
 .gt-label,
@@ -345,7 +346,7 @@
   min-height: 100%;
   background: #65513b;
 }
-.gt-art img {
+.gt-art > img {
   display: block;
   height: 100%;
   width: 100%;
@@ -515,87 +516,6 @@
   font-size: 12px;
   font-weight: 400;
 }
-.gt-tool {
-  --tool-fill: 0;
-  width: 100%;
-}
-.gt-primary {
-  width: 100%;
-  justify-content: center;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.gt-instrument {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #675f48;
-  margin: 4px 1px 13px;
-  padding: 8px 9px;
-  background: #dcd6bb;
-  border: 1px solid #b9aa87;
-  border-radius: 4px;
-  box-shadow: inset 0 1px 2px #76664b25;
-}
-.gt-instrument svg {
-  flex: none;
-}
-.gt-instrument-bar {
-  position: relative;
-  flex: 1;
-  height: 12px;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 8%,
-    #6e684f80 8% 8.8%,
-    transparent 8.8% 10%
-  );
-  border-bottom: 1px solid #8e8161;
-  isolation: isolate;
-}
-.gt-band {
-  z-index: -1;
-  position: absolute;
-  left: 55%;
-  width: 31%;
-  height: 100%;
-  border-inline: 1px solid #ab7937;
-  background: #daa958;
-}
-.gt-tool-turn .gt-band,
-.gt-tool-slide .gt-band {
-  left: 72%;
-  width: 28%;
-}
-.gt-needle {
-  position: absolute;
-  top: -2px;
-  left: 0%;
-  width: 3px;
-  height: 15px;
-  background: #1c4234;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px #f1e6bf;
-  transform: translateX(-50%);
-}
-.gt-tool-hint {
-  display: block;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #5c6657;
-  margin-top: 7px;
-}
-.gt-tool.is-held .gt-primary {
-  background: #355a46;
-  box-shadow: inset 0 1px 3px #172c22aa;
-}
-.gt-tool-turn.is-held .gt-primary svg {
-  transform: rotate(calc(var(--tool-fill) * 360deg));
-}
-.gt-tool-slide.is-held .gt-primary svg {
-  transform: translateX(calc(var(--tool-fill) * 5px));
-}
 .gt-assist {
   display: inline-flex;
   align-items: center;
@@ -643,21 +563,6 @@
 .gt-status-lamp.online {
   background: #608563;
   box-shadow: inset 0 0 0 1px #477452;
-}
-.gt-progress-track {
-  width: 44px;
-  height: 3px;
-  overflow: hidden;
-  display: block;
-  background: #bbbba7;
-  border-radius: 3px;
-  margin-left: auto;
-}
-.gt-progress-track span {
-  height: 100%;
-  display: block;
-  background: #587459;
-  transition: width 0.3s ease-out;
 }
 .gt-partner p {
   font-size: 12px;
@@ -1048,7 +953,7 @@
   .gt-postcard-body {
     padding: 16px;
   }
-  .gt-art img {
+  .gt-art > img {
     object-position: center;
   }
   .gt-station h1 {
@@ -1113,56 +1018,130 @@
   object-fit: cover;
   border-radius: 3px;
 }
-.gt-food-touch {
+/* The work surface replaces the still life while either cook handles an object. */
+.gt-work.gt-work-table {
+  display: block;
+  min-height: 0;
+}
+.gt-work-table .gt-command {
+  padding: clamp(14px, 2.1vw, 28px);
+}
+.gt-work-table .gt-command-title h2 {
+  font-size: clamp(23px, 2.4vw, 34px);
+}
+.gt-work-table .gt-actions {
+  margin-top: 13px;
+}
+.gt-work-table .gt-assist,
+.gt-postcard-work .gt-assist {
+  margin-top: 10px;
+}
+.gt-ticket-arrangement {
+  width: min(100%, 205px);
+  margin: 12px auto 0;
+}
+.gt-dish-arrangement {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  border: none;
-  background: transparent;
-  color: #fff9e3;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   display: grid;
   place-items: center;
+  padding: 8px;
+  background: radial-gradient(ellipse at 44% 38%, #97704a, #493526);
 }
-.gt-food-touch > span {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border: 1px solid #f9eac39e;
-  background: #2e3426aa;
-  box-shadow: 0 2px 7px #221b1566;
-  transition:
-    transform 0.16s ease,
-    background 0.16s ease;
+.gt-dish-arrangement > * {
+  width: 100%;
 }
-.gt-food-touch:hover > span,
-.gt-food-touch:focus-visible > span {
-  transform: scale(1.08);
-  background: #244537e0;
+.gt-ledger-arrangement {
+  width: 42px;
+  pointer-events: none;
 }
-.gt-food-touch.is-held > span {
-  background: #38613fde;
-}
-.gt-food-turn.is-held > span svg {
-  transform: rotate(calc(var(--tool-fill) * 360deg));
-}
-.gt-food-slide.is-held > span {
-  transform: translateX(calc((var(--tool-fill) - 0.25) * 65px));
-}
-.gt-art:has(.gt-food-turn.is-held) > img {
-  transform: scale(1.035) rotate(calc(var(--tool-fill) * 2deg));
-}
-.gt-art:has(.gt-food-hold.is-held) > img {
-  transform: scale(calc(1 + var(--tool-fill) * 0.04));
-}
-@media (prefers-reduced-motion: reduce) {
-  .gt-food-touch,
-  .gt-food-touch *,
-  .gt-art:has(.gt-food-touch.is-held) > img {
-    transform: none !important;
+@media (max-width: 700px) {
+  .gt-ticket-arrangement {
+    display: none;
   }
+}
+.hatch-bells {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  align-items: stretch;
+}
+.hatch-bells button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  gap: 8px;
+  min-height: 98px;
+  border: 1px solid #b1a184;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #f9edcf, #d8c4a5);
+  color: #473a28;
+  font:
+    600 13px DM,
+    sans-serif;
+}
+.bell-figure {
+  position: relative;
+  display: block;
+  width: 70px;
+  height: 43px;
+  filter: drop-shadow(0 3px 2px #51311e45);
+}
+.bell-figure i {
+  position: absolute;
+  left: 43%;
+  bottom: 67%;
+  width: 14%;
+  height: 30%;
+  background: linear-gradient(90deg, #8a632b, #fae1a3, #916528);
+  border-radius: 3px;
+}
+.bell-figure b {
+  position: absolute;
+  inset: 25% 7% 13%;
+  border-radius: 50% 50% 10% 10%/95% 95% 5% 5%;
+  background: linear-gradient(
+    103deg,
+    #76471b,
+    #af7b30 14%,
+    #fbdfa0 34%,
+    #b58334 48%,
+    #64451f 77%,
+    #bc914c 94%
+  );
+  border: 1px solid #86622d;
+}
+.bell-figure em {
+  position: absolute;
+  inset: 80% 0 5%;
+  border-radius: 45%;
+  background: linear-gradient(#7f5c30, #d5b475, #4c3922);
+}
+.bell-high {
+  width: 52px;
+  height: 37px;
+}
+.hatch-bells button:active .bell-figure i {
+  transform: translateY(3px);
+}
+.gt-dispatch-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 8px 18px;
+  border-top: 1px dashed #bea982;
+  background: #f7edd4;
+}
+.gt-dispatch-note .gt-handwritten,
+.gt-dispatch-note .gt-call {
+  margin: 0;
+  padding-block: 4px;
+  border: 0;
+}
+.gt-dispatch-note .gt-call {
+  min-height: 35px;
 }

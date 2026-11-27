@@ -1,0 +1,787 @@
+/* The service tools sit on the dining car's little work surfaces. Controls are
+   the pieces themselves, sized in the same coordinate system as the scenery. */
+.svc-tool {
+  --svc-dark: #263b33;
+  --svc-paper: #f2dfae;
+  --svc-metal: #aa884f;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+.svc-stage {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(160px, 15vw, 210px);
+  border: 1px solid #877653;
+  border-radius: 5px;
+  box-shadow: inset 0 0 28px #30220f55;
+  background:
+    repeating-linear-gradient(3deg, #ffffff04 0 1px, transparent 1px 5px),
+    linear-gradient(120deg, #625335, #80613b 40%, #594629);
+  color: #302b21;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.svc-tool .svc-part,
+.svc-tool .svc-assist {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  border: 0;
+  line-height: 1.15;
+  color: inherit;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.svc-tool .svc-part {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.svc-tool .svc-part:focus-visible,
+.svc-tool .svc-assist:focus-visible {
+  outline: 3px solid #78bbde;
+  outline-offset: 2px;
+  z-index: 9;
+}
+.svc-tool .svc-part:hover:enabled {
+  filter: brightness(1.12);
+}
+.svc-tool .svc-part:disabled,
+.svc-tool .svc-assist:disabled {
+  cursor: default;
+}
+.svc-part.svc-picked {
+  outline: 2px solid #ffe9ae;
+  outline-offset: 2px;
+}
+.svc-tool .svc-dragging {
+  z-index: 8;
+  translate: var(--svc-dx, 0) var(--svc-dy, 0);
+  cursor: grabbing;
+  filter: drop-shadow(0 9px 7px #14150c77);
+}
+.svc-tool [data-service-part="source"],
+.svc-tool [data-service-part^="tail-"],
+.svc-tool [data-service-part="cloth"],
+.svc-tool [data-service-part="ink-pad"] {
+  touch-action: none;
+}
+.svc-tool p.svc-help {
+  color: #4f594a;
+  font:
+    400 13px/1.42 DM,
+    Arial,
+    sans-serif;
+  margin: 8px 0 0;
+}
+.svc-tool .svc-assist {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  margin: 9px 0 0;
+  border: 1px solid #4a6653;
+  border-radius: 4px;
+  background: #2b5041;
+  color: #faf2dd;
+  padding: 9px 12px;
+  min-height: 40px;
+  font-size: 13px;
+}
+
+/* Boarding pass. Its seat circles are made to take the die of a ticket punch. */
+.svc-job-ticket .svc-stage,
+.svc-job-docket .svc-stage {
+  height: 174px;
+  background:
+    repeating-linear-gradient(125deg, #ffffff06 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 35% 20%, #586451, #293e32 73%);
+  border-color: #5e624b;
+}
+.svc-ticket-paper {
+  position: absolute;
+  inset: 12px 6%;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: rotate(-1.2deg);
+  box-shadow: 0 4px 7px #151e1655;
+  background: radial-gradient(ellipse at 21% 40%, #fff1ce, #dfc794);
+  border: 1px solid #cbb183;
+  border-radius: 3px;
+  color: #4c4938;
+}
+.svc-ticket-paper:before,
+.svc-ticket-paper:after {
+  content: "";
+  position: absolute;
+  top: 60%;
+  width: 10px;
+  height: 16px;
+  background: #364b3c;
+  border-radius: 100%;
+}
+.svc-ticket-paper:before {
+  left: -6px;
+}
+.svc-ticket-paper:after {
+  right: -6px;
+}
+.svc-ticket-mast,
+.svc-ticket-guest {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.svc-ticket-mast {
+  border-bottom: 1px solid #9e916c;
+  padding-bottom: 5px;
+  color: #4f634e;
+  font:
+    600 9px/1 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.14em;
+}
+.svc-ticket-mast span:last-child {
+  margin-left: auto;
+  padding: 3px 4px;
+  border: 1px solid #97815d;
+  color: #664a39;
+  letter-spacing: 0.04em;
+  font:
+    600 10px/1 DM,
+    Arial,
+    sans-serif;
+}
+.svc-ticket-guest {
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+.svc-ticket-guest > b {
+  font:
+    400 clamp(23px, 2.2vw, 31px)/1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  color: #283c30;
+}
+.svc-ticket-guest > span {
+  font:
+    400 11px/1.2 DM,
+    sans-serif;
+  color: #615841;
+}
+.svc-ticket-guest > span strong {
+  color: #503522;
+}
+.svc-seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12%;
+  border-top: 1px dashed #a79b7c;
+  padding-top: 4px;
+}
+.svc-seat-row > span {
+  position: relative;
+  width: 43px;
+  height: 43px;
+}
+.svc-seat-row .svc-part {
+  inset: 1px;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px dashed #83724e;
+  border-radius: 50%;
+  color: #2f4b3a;
+  background: #e5d3a6;
+  box-shadow:
+    inset 0 0 0 3px #f8e7c0,
+    inset 0 0 0 4px #b79b6d;
+  font:
+    italic 20px/1 Georgia,
+    serif;
+}
+.svc-seat-row .svc-part i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #38483a;
+  box-shadow: inset 1px 2px 2px #191d13;
+}
+
+/* Duplicate orders rest under a brass spring clip. */
+.svc-docket-stack,
+.svc-docket-paper {
+  position: absolute;
+  inset: 18px 13%;
+  border: 1px solid #c7b58d;
+  border-radius: 2px;
+  background: #efddb8;
+  box-shadow: 0 2px 4px #171b0f44;
+}
+.svc-docket-stack {
+  transform: rotate(-4deg) translate(-4px, 3px);
+  box-shadow:
+    -3px 3px 0 #cebb94,
+    -5px 5px 0 #c5b795;
+}
+.svc-docket-paper {
+  padding: 18px 12px 34px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  flex-direction: column;
+  transform: rotate(2deg);
+  background:
+    repeating-linear-gradient(transparent 0 19px, #aa9c7229 19px 20px), #f5e9ca;
+}
+.svc-docket-paper small,
+.svc-parcel-tag small {
+  font:
+    600 8px/1 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.13em;
+}
+.svc-docket-paper > strong {
+  font:
+    italic 24px/1 Georgia,
+    serif;
+  color: #324633;
+}
+.svc-docket-paper > span {
+  font:
+    12px/1.15 Georgia,
+    serif;
+  color: #5f4d36;
+}
+.svc-docket-paper .svc-clip {
+  right: 5%;
+  top: -12%;
+  height: 46px;
+  width: 45px;
+  border-radius: 11px 11px 5px 5px;
+  color: #5b442e;
+  background: linear-gradient(
+    110deg,
+    #705837,
+    #edd49a 28%,
+    #947343 57%,
+    #d8bc7c 79%,
+    #6c553b
+  );
+  box-shadow: 0 3px 3px #43362266;
+  transition:
+    rotate 0.15s,
+    translate 0.15s;
+}
+.svc-clip.svc-complete {
+  rotate: 22deg;
+  translate: 0 -5px;
+}
+.svc-docket-paper .svc-next-slip {
+  inset: auto 0 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 0 10px;
+  border-top: 1px dashed #998666;
+  background: #e0c59a;
+  color: #543c2a;
+  font:
+    600 11px DM,
+    Arial,
+    sans-serif;
+}
+
+/* The ledge sits above the worktop, giving the pass a real destination. */
+.svc-window,
+.svc-hatch-view,
+.svc-shutter {
+  position: absolute;
+  inset: 8% 5% 29% 38%;
+  border: 6px ridge #85603c;
+  border-radius: 4px 4px 0 0;
+  background:
+    linear-gradient(#1e1c1960, #2e1c1566),
+    url("/supper/dining-car.webp") 56% center/cover;
+  box-shadow: 0 3px 3px #24180e66;
+}
+.svc-job-board .svc-stage,
+.svc-job-plate .svc-stage,
+.svc-job-hatch .svc-stage {
+  background:
+    repeating-linear-gradient(1deg, #ffffff07 0 1px, transparent 1px 7px),
+    linear-gradient(25deg, #624631, #a7794c 37%, #563a2a 70%, #473222);
+}
+.svc-tool .svc-landing {
+  right: 3%;
+  top: 44%;
+  width: 53%;
+  min-height: 51px;
+  border-radius: 3px;
+  background: linear-gradient(#86623c, #c8955f 66%, #725038 69%, #8c6542);
+  box-shadow: 0 4px 4px #33211466;
+}
+.svc-landing span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 1px solid #a58f59;
+  color: #e9d6a4;
+  border-radius: 2px;
+  background: #33463b;
+  font:
+    600 11px/1 DM,
+    Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+.svc-tool .svc-source {
+  bottom: 12%;
+  left: 7%;
+  width: 34%;
+  height: 45%;
+  border-radius: 6px;
+  background: #8a633a;
+  border: 5px solid #af8253;
+  box-shadow:
+    inset 0 0 0 1px #523b27,
+    3px 5px 4px #301d1066;
+  cursor: grab;
+  transform: rotate(-7deg);
+}
+.svc-source img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.svc-source > i {
+  position: absolute;
+  bottom: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: #f8e7c4;
+  background: #324839;
+  border: 1px solid #cbbd92;
+}
+.svc-job-plate .svc-source {
+  height: 47%;
+  width: 34%;
+  border: 4px solid #e5d5ac;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px #577464,
+    0 5px 4px #33241366;
+}
+.svc-job-plate .svc-source img {
+  border-radius: 50%;
+}
+.svc-hatch-view,
+.svc-shutter {
+  inset: 9% 10% 9%;
+  background-position: 54% 43%;
+}
+.svc-shutter {
+  border: 0;
+  background: linear-gradient(120deg, #a8794b, #543823);
+  box-shadow:
+    inset 0 0 0 7px #6b452d,
+    inset 0 0 0 9px #b68b5c,
+    0 2px 4px #25170c;
+  transition: transform 0.26s ease-out;
+}
+.svc-shutter-up {
+  transform: translateY(-76%);
+}
+.svc-shutter-slats {
+  position: absolute;
+  inset: 13% 10%;
+  border: 3px solid #99704b;
+  background: repeating-linear-gradient(
+    #755134 0 10px,
+    #493420 11px,
+    #ad8054 13px,
+    #543b26 15px
+  );
+}
+.svc-tool .svc-latch {
+  left: 18%;
+  top: 30%;
+  width: 48px;
+  height: 46px;
+  border-radius: 48%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #d9c18a,
+    #8b6738 64%,
+    #543c27 70%,
+    #c2a267
+  );
+  box-shadow: 1px 3px 4px #22191099;
+}
+.svc-latch i {
+  width: 40px;
+  height: 11px;
+  margin-left: 14px;
+  background: linear-gradient(#f7dea0, #8e6836);
+  box-shadow: 0 2px 2px #31241a;
+  border-radius: 4px;
+  transform-origin: 23% center;
+  transition: transform 0.2s;
+}
+.svc-latch.svc-complete i {
+  transform: rotate(-70deg);
+}
+.svc-tool .svc-sash {
+  position: absolute;
+  left: 45%;
+  top: 55%;
+  width: 50px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #e1c388;
+  background: transparent;
+}
+.svc-sash span {
+  width: 44px;
+  height: 16px;
+  border: 5px ridge #bf9c60;
+  border-radius: 7px;
+  box-shadow: 0 2px 3px #382616;
+}
+
+/* Parcels. The raised brass eyelets and coloured twine share a coordinate
+   system so a cook can physically cross the cords on any viewport. */
+.svc-job-knot .svc-stage,
+.svc-job-stamp .svc-stage {
+  background:
+    repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 4px),
+    linear-gradient(135deg, #bfa67e, #aa8962 58%, #806d4d);
+}
+.svc-parcel-paper {
+  position: absolute;
+  inset: 12% 10% 14%;
+  border: 1px solid #aa8154;
+  background: linear-gradient(
+    38deg,
+    #b99262 0 24%,
+    #d9b784 24.3% 50%,
+    #e1bf8f 51% 76%,
+    #c79d6a 76.2%
+  );
+  box-shadow:
+    inset 0 2px 5px #ffdcaa77,
+    3px 6px 7px #51422f77;
+}
+.svc-parcel-paper i,
+.svc-parcel-paper b {
+  position: absolute;
+  inset: 44% 0 auto;
+  height: 3px;
+  background: #ac8b61;
+  box-shadow: inset 0 1px #ecd1a1;
+}
+.svc-parcel-paper b {
+  inset: 0 auto 0 49%;
+  width: 4px;
+  height: auto;
+}
+.svc-cords {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 1px #422e2255);
+}
+.svc-cords path {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.svc-cord-teal {
+  stroke: #2c716a;
+}
+.svc-cord-red {
+  stroke: #954837;
+}
+.svc-tool .svc-eye-left,
+.svc-tool .svc-eye-right,
+.svc-tool .svc-tail-left,
+.svc-tool .svc-tail-right {
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: transparent;
+}
+.svc-eye-left {
+  left: 32%;
+  top: 38%;
+}
+.svc-eye-right {
+  left: 68%;
+  top: 38%;
+}
+.svc-tail-left {
+  left: 21%;
+  top: 78%;
+}
+.svc-tail-right {
+  left: 79%;
+  top: 78%;
+}
+.svc-eye-left i,
+.svc-eye-right i {
+  width: 27px;
+  height: 24px;
+  border: 5px ridge #bd9a63;
+  border-radius: 50%;
+  background: #634f37;
+  box-shadow: inset 1px 2px 4px #372e21aa;
+}
+.svc-eye-left.svc-complete i,
+.svc-eye-right.svc-complete i {
+  border-color: #8f794f;
+}
+.svc-tail-left i,
+.svc-tail-right i {
+  width: 29px;
+  height: 20px;
+  border: 4px double #2c716a;
+  border-radius: 50%;
+  transform: rotate(-30deg);
+  box-shadow: 0 2px 1px #45392255;
+}
+.svc-tail-right i {
+  border-color: #954837;
+  transform: rotate(30deg);
+}
+.svc-tail-left.svc-complete,
+.svc-tail-right.svc-complete {
+  visibility: hidden;
+}
+.svc-tool .svc-tail-left.svc-picked,
+.svc-tool .svc-tail-right.svc-picked {
+  outline-color: #fff1bc;
+}
+.svc-ink-lid {
+  position: absolute;
+  left: 8%;
+  top: 12%;
+  width: 26%;
+  height: 27%;
+  border: 4px ridge #85806a;
+  border-radius: 6px;
+  background: linear-gradient(125deg, #b9b19a, #716e5f);
+  transform: skewY(-3deg);
+}
+.svc-tool .svc-ink-pad {
+  left: 8%;
+  top: 40%;
+  width: 26%;
+  height: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 4px ridge #a29878;
+  border-radius: 7px;
+  background: radial-gradient(#723b35, #462d29);
+  color: #e8cbb0;
+  box-shadow: 1px 3px 4px #4c392b77;
+}
+.svc-ink-pad > span {
+  font:
+    600 9px/1 DM,
+    sans-serif;
+  letter-spacing: 0.15em;
+}
+.svc-tool .svc-parcel-tag {
+  right: 8%;
+  top: 18%;
+  height: 63%;
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transform: rotate(-3deg);
+  border: 1px solid #b09873;
+  border-radius: 3px 11px 11px 3px;
+  box-shadow: 1px 3px 3px #58432d55;
+  background: #f3e2bc;
+}
+.svc-parcel-tag b {
+  font:
+    italic 19px/1 Georgia,
+    serif;
+  color: #3f4a37;
+}
+.svc-parcel-tag i {
+  font:
+    italic 12px/1 Georgia,
+    serif;
+  color: #8f6752;
+  border: 2px dashed #ab80637a;
+  border-radius: 50%;
+  padding: 8px;
+}
+.svc-ink-pad.svc-picked ~ .svc-parcel-tag i {
+  color: #823f37;
+  border-color: #955447;
+}
+
+/* The linen is wrapped on the cook's handle before the platter can rise. */
+.svc-job-lift-left .svc-stage,
+.svc-job-lift-right .svc-stage {
+  background:
+    repeating-linear-gradient(0deg, #4b714e16 0 1px, transparent 1px 3px),
+    linear-gradient(105deg, #b1b38e, #d5cdb2 42%, #b3b79c);
+}
+.svc-tray {
+  position: absolute;
+  left: 19%;
+  top: 13%;
+  width: 62%;
+  height: 64%;
+  padding: 5px;
+  border: 5px ridge #d5cdae;
+  border-radius: 50%;
+  background: linear-gradient(115deg, #c1bbaa, #f8f0d3, #968b72);
+  box-shadow: 1px 5px 7px #3b342755;
+}
+.svc-tray img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 2px solid #e2ded0;
+  border-radius: 50%;
+}
+.svc-tool .svc-handle-left,
+.svc-tool .svc-handle-right {
+  width: 18%;
+  height: 42px;
+  top: 33%;
+  background: transparent;
+}
+.svc-handle-left {
+  left: 8%;
+}
+.svc-handle-right {
+  right: 8%;
+}
+.svc-handle-left i,
+.svc-handle-right i {
+  width: 80%;
+  height: 25px;
+  border: 5px ridge #ab9c7e;
+  border-radius: 48%;
+  box-shadow: 1px 3px 2px #54493266;
+}
+.svc-tool .svc-cloth,
+.svc-handle-left b,
+.svc-handle-right b {
+  background:
+    repeating-linear-gradient(
+      89deg,
+      transparent 0 8px,
+      #7f414058 8px 10px,
+      transparent 10px 14px
+    ),
+    repeating-linear-gradient(
+      1deg,
+      #e6d5af 0 8px,
+      #a9635766 8px 10px,
+      #e7d6b8 10px 14px
+    );
+  border-radius: 2px;
+  box-shadow: 1px 2px 3px #4e3f3055;
+}
+.svc-tool .svc-cloth {
+  left: 8%;
+  bottom: 7%;
+  width: 22%;
+  height: 24%;
+  min-height: 38px;
+  transform: rotate(-9deg);
+  border: 2px solid #cbbb9d;
+  cursor: grab;
+}
+.svc-cloth span {
+  position: absolute;
+  inset: 25% 0 auto;
+  height: 1px;
+  background: #8f685744;
+  rotate: 6deg;
+}
+.svc-cloth.svc-complete {
+  visibility: hidden;
+}
+.svc-handle-left b,
+.svc-handle-right b {
+  position: absolute;
+  left: 25%;
+  top: 8px;
+  width: 45%;
+  height: 38px;
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-tool * {
+    transition: none !important;
+  }
+}
+.svc-tool[data-impression="landing"] .svc-source {
+  left: 53%;
+  bottom: 38%;
+  transform: rotate(0);
+  transition:
+    left 0.2s ease-out,
+    bottom 0.2s ease-out;
+  pointer-events: none;
+}
+.svc-tool[data-impression="sash"] :is(.svc-sash, .svc-latch) {
+  opacity: 0;
+}
+.svc-tool .svc-ink-pad.svc-dragging {
+  translate: none;
+  z-index: 8;
+}
+.svc-tool .svc-ink-pad.svc-dragging svg {
+  translate: var(--svc-dx, 0) var(--svc-dy, 0);
+  filter: drop-shadow(1px 3px 2px #35271f);
+}

@@ -6,7 +6,7 @@ The homepage is a poster-style collection. Each game has its own route and save.
 
 Open `/gravy-train` on two devices, choose your names, and board the Thanksgiving dining car. The invitation button copies a link to the exact trip. Each kitchen station has its own tools and its own half of the order. Use the order call to send what your partner needs, or turn on the microphone and tell them yourself. Camera and microphone are optional.
 
-Cooking supports a pointer, touch, and keyboard. **Steady hands** turns a gesture into one press. A refresh restores the room, assigned seat, and current action. A new departure from the ending creates a separate trip that you can invite your partner to.
+Pick ingredients from the pantry, fold and turn the food on your worktop, and arrange special orders on a platter both players can touch. Each tool supports a pointer, touch, and keyboard. **Steady hands** provides a single-press option for individual tasks. A refresh restores the room and seat, the current worktop on that browser, and the shared platter. A new departure from the ending creates a separate trip that you can invite your partner to.
 
 The game uses Redis under `SUPPER_WORLD_KEY` (default `mingy:supper:v1`). To verify a release, run the local server against a dedicated QA namespace and run `node --env-file=.env.local scripts/check-supper-play.mjs http://127.0.0.1:5173` with the same namespace. The check drives both seats through the visible controls in a new room and removes that room afterward. Pass `webkit` as the final argument to exercise the WebKit engine.
 

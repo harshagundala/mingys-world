@@ -1,0 +1,475 @@
+.plating-board {
+  color: #30291e;
+  background: #fffaeb;
+  padding: clamp(13px, 2vw, 27px);
+}
+.plating-heading,
+.plating-bottom,
+.plating-foods,
+.plating-bin-label,
+.plating-tracing,
+.plating-lift,
+.plating-marks > div {
+  display: flex;
+  align-items: center;
+}
+.plating-heading {
+  gap: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.plating-heading h2 {
+  font:
+    400 clamp(25px, 3vw, 43px)/1.03 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 0;
+  color: #243b2d;
+}
+.plating-tracing,
+.plating-lift {
+  border: 0;
+  background: transparent;
+  color: #715538;
+  font-size: 12px;
+  gap: 5px;
+  cursor: pointer;
+  padding: 5px 2px;
+}
+.plating-tracing[aria-pressed="true"] {
+  color: #773c2b;
+  text-decoration: underline;
+}
+.plating-board .plating-request {
+  font:
+    italic 16px/1.4 Georgia,
+    serif;
+  max-width: 45em;
+  margin: 8px 0 14px;
+  color: #5b4932;
+}
+.plating-scene {
+  container-type: inline-size;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #654630;
+  background-image:
+    linear-gradient(108deg, #342319a8, #62412510 35%, #492c1a4d),
+    repeating-linear-gradient(
+      1deg,
+      #a77b4c22 0px,
+      #55362711 2px,
+      transparent 4px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      #77482e 0,
+      #7c5437 36px,
+      #64442c 70px,
+      #4b3320 72px,
+      #69472d 73px,
+      #7b553b 74px
+    );
+}
+.plating-board .plating-scene {
+  border: 1px solid #795e3d;
+  border-radius: 3px;
+  min-height: 200px;
+}
+.plating-napkin {
+  position: absolute;
+  inset: -40% auto -35% 12%;
+  width: 58%;
+  transform: rotate(-11deg);
+  box-shadow: 0 3px 7px #1f211a77;
+  background-color: #d5bf91;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 16%,
+      #93715a73 16.1% 16.7%,
+      transparent 16.8% 18%,
+      #93715a55 18.1% 18.6%,
+      transparent 18.7% 79%
+    ),
+    repeating-linear-gradient(0deg, #fff3cd22 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(91deg, transparent 0 2px, #735f4620 2px 3px);
+  pointer-events: none;
+}
+.plating-dish {
+  width: min(79%, 330px);
+  position: relative;
+  margin: 15px 0;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 45% 39%,
+    #fff9de 0%,
+    #f8ebc9 54%,
+    #e1cfa6 60%,
+    #fcf2d7 67%,
+    #c9b68a 75%,
+    #e0cba1 83%
+  );
+  box-shadow:
+    0 0 0 1px #6b5d46,
+    inset 0 0 0 3px #f7eac8,
+    inset 0 0 0 4px #94723c,
+    inset 0 0 0 7px #e5d2a7,
+    inset 0 0 0 8px #556f65,
+    1px 4px 1px #bba67f,
+    2px 8px 12px #28180f7a;
+}
+.plating-pattern {
+  position: absolute;
+  inset: 8%;
+  border-radius: inherit;
+  border: 1px solid #9e78494d;
+  box-shadow:
+    0 0 0 3px #f8e8c15c,
+    inset 0 1px 3px #9e78494d;
+}
+.plating-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #85947e;
+  font:
+    clamp(20px, 8cqw, 41px)/1 Georgia,
+    serif;
+  opacity: 0.6;
+}
+.plating-tart .plating-dish {
+  background:
+    radial-gradient(
+      circle at 47% 39%,
+      #d99a42 0%,
+      #bd7e35 49%,
+      #d39b53 56%,
+      transparent 57%
+    ),
+    repeating-conic-gradient(
+      from 5deg,
+      #b27633 0deg 2deg,
+      #edc77c 4deg 7deg,
+      #d29849 9deg 10deg
+    );
+  box-shadow:
+    0 0 0 2px #76522d,
+    0 0 0 6px #f3e7c4,
+    0 0 0 7px #866f51,
+    0 0 0 9px #e1cca3,
+    2px 8px 13px 6px #291b1377;
+}
+.plating-tart .plating-pattern {
+  border-color: #a1663280;
+  inset: 11%;
+}
+.plating-tart .plating-seal {
+  color: #865224;
+  opacity: 0.6;
+}
+.plating-pie .plating-dish {
+  width: min(86%, 380px);
+  aspect-ratio: 1.63;
+  margin: 27px 0;
+  border-radius: 26px;
+  background: linear-gradient(
+    110deg,
+    #c5d5bc,
+    #a8b6a1 21%,
+    #dfebcf 45%,
+    #afc1a8 76%,
+    #99ad9d
+  );
+  box-shadow:
+    inset 0 0 0 2px #38635b,
+    inset 0 0 0 5px #ced4b7,
+    inset 0 0 0 7px #7e8f79,
+    inset 0 0 24px 10px #51726566,
+    1px 4px 0 #526459,
+    2px 8px 14px #21180f80;
+}
+.plating-pie .plating-pattern {
+  inset: 6%;
+  border-radius: 13px;
+  border: 1px solid #809880;
+  background: linear-gradient(
+    90deg,
+    transparent 31.5%,
+    #657c6870 32%,
+    #e2e7cc 33%,
+    transparent 34%,
+    transparent 65.5%,
+    #63786470 66.4%,
+    #e2e7cd 67%,
+    transparent 68%
+  );
+}
+.plating-key {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-21deg);
+  font-size: clamp(26px, 9cqw, 42px);
+  color: #967338;
+  line-height: 1;
+  text-shadow:
+    0 1px #faf3c3,
+    1px 2px 2px #5e654e;
+}
+.plating-cell {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20%;
+  aspect-ratio: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  color: #8b7757;
+  outline-offset: 0 !important;
+  min-width: 0;
+  pointer-events: auto;
+  font:
+    14px/1 Georgia,
+    serif;
+}
+.plating-pie .plating-cell {
+  width: 22%;
+}
+.plating-cell.empty:before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 1px dashed #8f775967;
+  background: #fff9e51c;
+  pointer-events: none;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.plating-mark {
+  font:
+    700 clamp(10px, 2.4cqw, 15px) Georgia,
+    serif;
+  color: #8e7953;
+}
+.plating-cell:disabled {
+  opacity: 1 !important;
+}
+button.plating-cell:not(:disabled) {
+  cursor: pointer;
+}
+button.plating-cell.own {
+  cursor: grab;
+  touch-action: none;
+}
+button.plating-cell.empty:hover:before,
+button.plating-cell.empty:focus-visible:before {
+  background: #f8ebaf95;
+  transform: scale(1.12);
+  border-color: #817243;
+}
+.plating-cell.picked:after {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  border: 1px dashed #8b5f38;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.plating-token {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(1px 3px 2px #55321655);
+  pointer-events: none;
+}
+.plating-cell.occupied .plating-token {
+  animation: plating-lay 0.28s ease-out both;
+}
+@keyframes plating-lay {
+  0% {
+    transform: translateY(-5px) scale(1.12);
+  }
+  100% {
+    transform: none;
+  }
+}
+.plating-ghost {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  filter: grayscale(0.4);
+}
+.plating-bottom {
+  align-items: flex-start;
+  gap: clamp(12px, 2vw, 28px);
+  margin-top: 16px;
+  justify-content: space-between;
+}
+.plating-bin {
+  min-width: 0;
+  flex: 1 1 50%;
+}
+.plating-bin-label {
+  gap: 6px;
+  color: #4a5743;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.plating-foods {
+  align-items: stretch;
+  gap: 6px;
+}
+.plating-foods button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  background: #f6ecd2;
+  border: 1px solid #c9b490;
+  border-radius: 4px;
+  padding: 5px 6px;
+  color: #483b2a;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  font:
+    600 12px/1.2 DM,
+    sans-serif;
+}
+.plating-foods button[aria-pressed="true"] {
+  border-color: #536b4c;
+  background: #ecedcf;
+  box-shadow: inset 0 0 0 1px #71845b;
+}
+.plating-foods button:disabled,
+.plating-lift:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.plating-foods .plating-token {
+  flex: none;
+  width: 31px;
+  height: 31px;
+}
+.plating-lift {
+  font-size: 11px;
+  margin-top: 3px;
+}
+.plating-marks {
+  flex: 1 1 45%;
+  font:
+    12px/1.4 DM,
+    sans-serif;
+  color: #615640;
+}
+.plating-marks p {
+  font-size: 12px;
+  margin: 0 0 6px;
+  color: #4f4434;
+}
+.plating-marks > div {
+  gap: 6px;
+  margin-top: 3px;
+  align-items: flex-start;
+}
+.plating-marks > div > span {
+  width: 12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid #bdaa87;
+  border-radius: 50%;
+  margin-top: 2px;
+}
+.plating-marks .satisfied {
+  color: #3e6143;
+}
+.plating-marks .satisfied > span {
+  background: #3e6143;
+  color: #fff3cf;
+  border-color: #3e6143;
+}
+.plating-drag {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 62px;
+  height: 62px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 2px #241c1744);
+}
+.plating-kept,
+.plating-kept .plating-scene {
+  width: 100%;
+  height: 100%;
+  min-height: 110px;
+  pointer-events: none;
+}
+.plating-kept .plating-dish {
+  width: 78%;
+  margin: 10% 0;
+}
+@media (max-width: 850px) {
+  .plating-bottom {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .plating-bin {
+    width: 100%;
+  }
+  .plating-foods button {
+    justify-content: center;
+  }
+  .plating-marks {
+    flex-basis: auto;
+  }
+}
+@media (max-width: 520px) {
+  .plating-board {
+    padding: 12px;
+  }
+  .plating-board .plating-scene {
+    min-height: 155px;
+  }
+  .plating-heading h2 {
+    font-size: 27px;
+  }
+  .plating-board .plating-request {
+    font-size: 15px;
+  }
+  .plating-tracing {
+    font-size: 11px;
+  }
+  .plating-key {
+    font-size: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plating-cell.occupied .plating-token {
+    animation: none;
+  }
+  .plating-cell.empty:before {
+    transition: none;
+  }
+}

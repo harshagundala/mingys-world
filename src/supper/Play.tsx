@@ -24,15 +24,25 @@ import type {
   SupperState,
   SupperView,
 } from "../../server/supper/rules";
-import { cleanToast, toastLimit, view } from "../../server/supper/rules";
+import {
+  activePlating,
+  hatchBellCode,
+  cleanToast,
+  toastLimit,
+  view,
+} from "../../server/supper/rules";
 import { stops } from "../../server/supper/menu";
 import GalleyTool, { GameCue, isGalleyTool } from "./GalleyTool";
 import Trolley from "./Trolley";
+import Plating, { PlateArrangement } from "./Plating";
+import ProvisionRack, { isProvision } from "./ProvisionRack";
+import { workDraftKey } from "./useWorkDraft";
 import MenuKeepsake from "./MenuKeepsake";
 import "./play.css";
 
 export type SupperCommand = Omit<SupperAction, "id">;
 export type PlayProps = {
+  room: string;
   state: SupperState;
   role: 0 | 1;
   onAction: (action: SupperCommand) => void;
@@ -83,14 +93,19 @@ function Ledger({ v, open = false }: { v: SupperView; open?: boolean }) {
       {v.ledger.map((entry, i) => (
         <li key={entry.guest}>
           <span className="gt-ledger-no">{pad(i + 1)}</span>
-          {open && (
-            <img
-              className="gt-ledger-dish"
-              src={"/supper/dish-" + guestFoods.get(entry.guest) + ".webp"}
-              alt=""
-              loading="lazy"
-            />
-          )}
+          {open &&
+            (entry.arrangement ? (
+              <div className="gt-ledger-arrangement">
+                <PlateArrangement plating={entry.arrangement} />
+              </div>
+            ) : (
+              <img
+                className="gt-ledger-dish"
+                src={"/supper/dish-" + guestFoods.get(entry.guest) + ".webp"}
+                alt=""
+                loading="lazy"
+              />
+            ))}
           <div>
             <strong>{entry.dish}</strong>
             <small>{entry.guest}</small>
@@ -144,11 +159,6 @@ function Partner({
         <b>{other === 0 ? "Harsha" : "Mingy"}</b>
         <span>·</span>
         <span>{v.partnerRole}</span>
-        {peer && (
-          <span className="gt-progress-track" aria-label="Partner’s progress">
-            <span style={{ width: 100 * v.progress[other] + "%" }} />
-          </span>
-        )}
       </div>
       <p>{peer ? v.partnerTask : "Waiting for your partner to board."}</p>
     </div>
@@ -298,15 +308,58 @@ function Actions({
   disabled,
   simple,
   onChoose,
-  artSurface,
+  room,
+  role,
 }: {
   v: SupperView;
   disabled: boolean;
   simple: boolean;
-  artSurface?: HTMLElement | null;
+  room: string;
+  role: 0 | 1;
   onChoose: (c: SupperControl, value?: number, text?: string) => void;
 }) {
   const choices = v.controls.filter((c) => c.kind !== "press");
+  if (choices.length === 2 && choices.every((c) => c.kind === "ring")) {
+    return (
+      <div className="hatch-bells">
+        {choices.map((c, i) => (
+          <button
+            key={c.key}
+            type="button"
+            aria-label={c.label}
+            data-action-key={c.key}
+            data-action-kind={c.kind}
+            disabled={disabled}
+            onClick={() => onChoose(c)}
+          >
+            <span
+              className={"bell-figure bell-" + (i ? "high" : "low")}
+              aria-hidden="true"
+            >
+              <i />
+              <b />
+              <em />
+            </span>
+            <span>{c.label}</span>
+          </button>
+        ))}
+      </div>
+    );
+  }
+  if (choices.length && choices.every(isProvision)) {
+    const rackKey = workDraftKey(room, role, choices[0].key + "/rack");
+    return (
+      <div className="gt-actions">
+        <ProvisionRack
+          key={rackKey}
+          draftKey={rackKey}
+          choices={choices}
+          disabled={disabled}
+          onChoose={onChoose}
+        />
+      </div>
+    );
+  }
   return (
     <div className="gt-actions" key={v.stepKey}>
       {choices.map((c) =>
@@ -323,7 +376,8 @@ function Actions({
             control={c}
             disabled={disabled}
             simple={simple}
-            artSurface={artSurface}
+            food={v.food}
+            draftKey={workDraftKey(room, role, c.key)}
             onComplete={(n) => onChoose(c, n)}
           />
         ) : (
@@ -346,6 +400,7 @@ function Actions({
   );
 }
 function GalleyGame({
+  room,
   state,
   role,
   onAction,
@@ -355,19 +410,33 @@ function GalleyGame({
 }: PlayProps) {
   const v = view(state, role);
   const disabled = !connected || pending;
-  const [artSurface, setArtSurface] = useState<HTMLDivElement | null>(null);
   const [simple, setSimple] = useState(() => {
     try {
       const saved = localStorage.getItem("supper-steady-hands");
-      return saved === null
-        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        : saved === "on";
+      return saved === "on";
     } catch {
       return false;
     }
   });
   const prev = useRef({ phase: v.phase, stop: v.stop, served: v.served });
   const lastSend = useRef("");
+  const heard = useRef({ course: v.course, bells: state.work.bells });
+  useEffect(() => {
+    const now = state.work.bells;
+    if (
+      connected &&
+      role === 0 &&
+      state.phase === "service" &&
+      state.stop === 2 &&
+      heard.current.course === v.course &&
+      now === heard.current.bells + 1
+    ) {
+      GameCue(
+        hatchBellCode(state)[now - 1] === "Low" ? "bell-low" : "bell-high",
+      );
+    }
+    heard.current = { course: v.course, bells: now };
+  }, [state, role, connected, v.course]);
   useEffect(() => {
     const prior = prev.current;
     if (v.served > prior.served) GameCue("serve");
@@ -387,7 +456,11 @@ function GalleyGame({
     lastSend.current = stamp;
     GameCue(
       c.kind === "ring"
-        ? "bell"
+        ? c.label === "Low bell"
+          ? "bell-low"
+          : c.label === "High bell"
+            ? "bell-high"
+            : "bell"
         : c.kind === "chop" || c.kind === "stamp"
           ? "chop"
           : c.kind === "stir"
@@ -419,7 +492,12 @@ function GalleyGame({
   const ticketCall = v.controls.find((c) => c.kind === "press");
   const plated = state.receipt || state.work.handoff >= 2;
   const art = kitchenArt(v, plated);
+  const arranging = activePlating(state);
+  const servedArrangement = state.work.plating?.complete
+    ? state.work.plating
+    : null;
   const hasTechnique = v.controls.some(isGalleyTool);
+  const handsOn = hasTechnique || v.controls.some(isProvision);
   const showNotice = v.feedback && v.feedback !== v.instruction;
   const workActions = (
     <Actions
@@ -427,7 +505,8 @@ function GalleyGame({
       disabled={disabled}
       simple={simple}
       onChoose={choose}
-      artSurface={service ? artSurface : null}
+      room={room}
+      role={role}
     />
   );
   const assist = hasTechnique ? (
@@ -485,25 +564,10 @@ function GalleyGame({
                 )}
               </div>
               <p className="gt-guest-story">{v.story}</p>
-              {v.note && (
-                <div className="gt-handwritten">
-                  <NotebookPen size={15} />
-                  <p>{v.note}</p>
+              {handsOn && servedArrangement && (
+                <div className="gt-ticket-arrangement">
+                  <PlateArrangement plating={servedArrangement} />
                 </div>
-              )}
-              {ticketCall && (
-                <button
-                  type="button"
-                  className="gt-call"
-                  title={ticketCall.detail}
-                  data-action-key={ticketCall.key}
-                  data-action-kind={ticketCall.kind}
-                  disabled={disabled}
-                  onClick={() => choose(ticketCall)}
-                >
-                  <MessageCircleMore size={15} /> {ticketCall.label}{" "}
-                  <Send size={12} />
-                </button>
               )}
             </aside>
             <div className="gt-work-area">
@@ -514,50 +578,98 @@ function GalleyGame({
                   </span>
                   <small>{role === 0 ? "Harsha" : "Mingy"}</small>
                 </div>
-                <div className="gt-work">
+                {arranging ? (
+                  <Plating
+                    room={room}
+                    state={state}
+                    role={role}
+                    onAction={onAction}
+                    pending={pending}
+                    connected={connected}
+                    peer={peer}
+                  />
+                ) : (
                   <div
-                    className={"gt-art gt-art-" + art}
-                    ref={setArtSurface}
-                    key={art}
+                    className={handsOn ? "gt-work gt-work-table" : "gt-work"}
                   >
-                    <img
-                      src={
-                        plated
-                          ? "/supper/dish-" + v.food + ".webp"
-                          : "/supper/galley-" + art + ".webp"
-                      }
-                      alt={plated ? v.dish : ""}
-                    />
-                    {(art === "pan" || art === "oven" || art === "plate") && (
-                      <div className="gt-steam" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
+                    {!handsOn && (
+                      <div className={"gt-art gt-art-" + art} key={art}>
+                        {servedArrangement ? (
+                          <div className="gt-dish-arrangement">
+                            <PlateArrangement plating={servedArrangement} />
+                          </div>
+                        ) : (
+                          <img
+                            src={
+                              plated
+                                ? "/supper/dish-" + v.food + ".webp"
+                                : "/supper/galley-" + art + ".webp"
+                            }
+                            alt={plated ? v.dish : ""}
+                          />
+                        )}
+                        {(art === "pan" ||
+                          art === "oven" ||
+                          art === "plate") && (
+                          <div className="gt-steam" aria-hidden="true">
+                            <i />
+                            <i />
+                            <i />
+                          </div>
+                        )}
                       </div>
                     )}
-                  </div>
-                  <div className="gt-command">
-                    <div className="gt-command-title">
-                      {state.receipt && (
-                        <span className="gt-served-stamp">
-                          <Check size={13} />
-                          Served
-                        </span>
+                    <div className="gt-command">
+                      <div className="gt-command-title">
+                        {state.receipt && (
+                          <span className="gt-served-stamp">
+                            <Check size={13} />
+                            Served
+                          </span>
+                        )}
+                        <h2>
+                          {hasTechnique && !state.receipt
+                            ? v.controls.find(isGalleyTool)?.label
+                            : v.heading}
+                        </h2>
+                      </div>
+                      {v.instruction !== v.controls[0]?.label + "." && (
+                        <p className="gt-instruction">{v.instruction}</p>
                       )}
-                      <h2>{v.heading}</h2>
+                      {workActions}
+                      {showNotice && (
+                        <p className="gt-feedback" role="status">
+                          {v.feedback}
+                        </p>
+                      )}
+                      {assist}
                     </div>
-                    {v.instruction !== v.controls[0]?.label + "." && (
-                      <p className="gt-instruction">{v.instruction}</p>
-                    )}
-                    {workActions}
-                    {showNotice && (
-                      <p className="gt-feedback" role="status">
-                        {v.feedback}
-                      </p>
-                    )}
-                    {assist}
                   </div>
-                </div>
+                )}
+                {(v.note || ticketCall) && (
+                  <div className="gt-dispatch-note">
+                    {v.note && (
+                      <div className="gt-handwritten">
+                        <NotebookPen size={15} />
+                        <p>{v.note}</p>
+                      </div>
+                    )}
+                    {ticketCall && (
+                      <button
+                        type="button"
+                        className="gt-call"
+                        title={ticketCall.detail}
+                        data-action-key={ticketCall.key}
+                        data-action-kind={ticketCall.kind}
+                        disabled={disabled}
+                        onClick={() => choose(ticketCall)}
+                      >
+                        <MessageCircleMore size={15} /> {ticketCall.label}{" "}
+                        <Send size={12} />
+                      </button>
+                    )}
+                  </div>
+                )}
                 <Partner v={v} role={role} peer={peer} />
               </section>
               <Ledger v={v} />

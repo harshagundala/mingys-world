@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import {
   ArrowDownToLine,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
   BellRing,
   Check,
   CircleDot,
@@ -30,7 +27,6 @@ import "./trolley.css";
 
 const coaches = ["linen", "mail", "sleeping"];
 const crew = ["Harsha", "Mingy"];
-const laneArrows = [ArrowLeft, ArrowUp, ArrowRight];
 const gearIcons = [ArrowDownToLine, Umbrella, BellRing];
 const tipFor = (id: string | null) =>
   id === "left" ? -1 : id === "right" ? 1 : 0;
@@ -119,78 +115,106 @@ function Runner({
   onPick: (id: string) => void;
   controls: SupperControl[];
 }) {
-  const rail = useRef<HTMLDivElement>(null);
-  const [over, setOver] = useState<number | null>(null);
-  const dragging = useRef(false);
-  const hit = (x: number) => {
-    const rect = rail.current!.getBoundingClientRect();
-    return Math.max(
-      0,
-      Math.min(2, Math.floor(((x - rect.left) / Math.max(1, rect.width)) * 3)),
+  const map = useRef<HTMLDivElement>(null);
+  const drag = useRef<number | null>(null);
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  const paths = [
+    "M150 116 C150 83 142 77 113 65 S50 42 50 26",
+    "M150 116 V26",
+    "M150 116 C150 83 158 77 187 65 S250 42 250 26",
+  ];
+  function locate(e: PointerEvent<HTMLButtonElement>) {
+    const r = map.current!.getBoundingClientRect();
+    const x = Math.min(
+      100,
+      Math.max(0, ((e.clientX - r.left) / r.width) * 100),
     );
-  };
-  function move(e: PointerEvent<HTMLButtonElement>) {
-    if (!dragging.current) return;
-    const index = hit(e.clientX);
-    setOver(index);
-    onPreview(trolleyLanes[index].id);
+    const y = Math.min(
+      100,
+      Math.max(0, ((e.clientY - r.top) / r.height) * 100),
+    );
+    const target =
+      y < 43 ? trolleyLanes[Math.min(2, Math.floor((x * 3) / 100))].id : null;
+    return { x, y, target };
   }
-  function reset() {
-    dragging.current = false;
-    setOver(null);
+  function cancel() {
+    drag.current = null;
+    setPoint(null);
     onPreview(null);
   }
   return (
-    <div className="trol-steering">
-      <div className="trol-rail" ref={rail}>
-        <div className="trol-track" />
-        <i />
-        <i />
-        <i />
-        <button
-          type="button"
-          className="trol-knob"
-          aria-label="Drag the steering lever, or choose a runner below"
-          disabled={disabled}
-          tabIndex={-1}
-          style={{ left: 16.66 + (over ?? tipFor(selected) + 1) * 33.33 + "%" }}
-          onPointerDown={(e) => {
-            if (disabled) return;
-            dragging.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            move(e);
-          }}
-          onPointerMove={move}
-          onPointerCancel={reset}
-          onLostPointerCapture={reset}
-          onPointerUp={(e) => {
-            if (!dragging.current) return;
-            const id = trolleyLanes[hit(e.clientX)].id;
-            reset();
-            onPick(id);
-          }}
-        />
-      </div>
-      <div className="trol-controls">
-        {trolleyLanes.map((lane, i) => {
-          const Icon = laneArrows[i],
-            control = controls.find((c) => c.key.endsWith(":" + lane.id));
+    <div className="trol-dispatch" ref={map}>
+      <svg viewBox="0 0 300 129" preserveAspectRatio="none" aria-hidden="true">
+        {paths.map((d, i) => (
+          <g
+            key={d}
+            className={
+              selected === trolleyLanes[i].id ? "trol-selected-track" : ""
+            }
+          >
+            <path d={d} strokeWidth="8" strokeDasharray="2 5" />
+            <path d={d} strokeWidth="3" />
+            <path className="trol-track-gap" d={d} strokeWidth="1" />
+          </g>
+        ))}
+      </svg>
+      <div className="trol-points">
+        {trolleyLanes.map((lane) => {
+          const c = controls.find((c) => c.key.endsWith(":" + lane.id));
           return (
             <button
               key={lane.id}
               type="button"
               className={selected === lane.id ? "set" : ""}
-              data-action-key={control?.key}
-              data-action-kind={control?.kind}
-              disabled={disabled || !control}
-              onClick={() => onPick(lane.id)}
+              data-action-key={c?.key}
+              data-action-kind={c?.kind}
+              disabled={disabled || !c}
+              onPointerEnter={() => !disabled && onPreview(lane.id)}
+              onPointerLeave={() => onPreview(null)}
+              onFocus={() => !disabled && onPreview(lane.id)}
+              onBlur={() => onPreview(null)}
+              onClick={() => {
+                cancel();
+                onPick(lane.id);
+              }}
             >
-              <Icon size={17} />
               {lane.label}
             </button>
           );
         })}
       </div>
+      <button
+        type="button"
+        className="trol-route-token"
+        tabIndex={-1}
+        disabled={disabled}
+        aria-label="Drag the trolley to a runner"
+        title="Drag the trolley, or choose a runner"
+        style={point ? { left: point.x + "%", top: point.y + "%" } : undefined}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0 || disabled) return;
+          drag.current = e.pointerId;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerId !== drag.current) return;
+          const p = locate(e);
+          setPoint(p);
+          onPreview(p.target);
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerId !== drag.current) return;
+          const p = locate(e);
+          cancel();
+          if (p.target) onPick(p.target);
+        }}
+        onPointerCancel={cancel}
+        onLostPointerCapture={() => {
+          if (drag.current !== null) cancel();
+        }}
+      >
+        <TrainFront size={17} />
+      </button>
     </div>
   );
 }

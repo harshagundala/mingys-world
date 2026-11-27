@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
+import { platingDesigns } from "../../server/supper/plating";
+import type { PlatingState } from "../../server/supper/plating";
 import type { SupperState } from "../../server/supper/rules";
 
 function wrap(ctx: CanvasRenderingContext2D, line: string, width: number) {
@@ -23,6 +25,46 @@ function wrap(ctx: CanvasRenderingContext2D, line: string, width: number) {
   }
   if (current) lines.push(current);
   return lines;
+}
+
+function drawPlatter(
+  ctx: CanvasRenderingContext2D,
+  board: PlatingState,
+  tokens: HTMLImageElement,
+  y: number,
+) {
+  const d = platingDesigns[board.recipe];
+  const x = 95,
+    size = 68;
+  ctx.save();
+  ctx.beginPath();
+  if (board.recipe === "pie")
+    ctx.roundRect(x - size / 2, y - size * 0.38, size, size * 0.76, 9);
+  else ctx.ellipse(x, y, size * 0.5, size * 0.45, 0, 0, 2 * Math.PI);
+  ctx.fillStyle = "#fff8dd";
+  ctx.fill();
+  ctx.strokeStyle = "#967c53";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  const spriteWidth = tokens.naturalWidth / 4;
+  board.cells.forEach((cell, piece) => {
+    const spot = cell === null ? null : d.positions[cell];
+    if (!spot) return;
+    const px = x + (spot.x / 100 - 0.5) * size,
+      py = y + (spot.y / 100 - 0.5) * size * 0.84;
+    ctx.drawImage(
+      tokens,
+      piece * spriteWidth,
+      0,
+      spriteWidth,
+      tokens.naturalHeight,
+      px - 10,
+      py - 10,
+      20,
+      20,
+    );
+  });
+  ctx.restore();
 }
 
 async function drawMenu(state: SupperState) {
@@ -75,12 +117,31 @@ async function drawMenu(state: SupperState) {
   ctx.moveTo(155, 618);
   ctx.lineTo(1005, 618);
   ctx.stroke();
+  const paintings = new Map<PlatingState["recipe"], HTMLImageElement>();
+  await Promise.all(
+    state.ledger.map(async (entry) => {
+      const board = entry.arrangement;
+      if (!board?.complete || !platingDesigns[board.recipe]) return;
+      const img = new Image();
+      img.src = "/supper/plating-" + board.recipe + ".webp";
+      try {
+        await img.decode();
+        paintings.set(board.recipe, img);
+      } catch {
+        /* The printed menu also works without art. */
+      }
+    }),
+  );
   ctx.textAlign = "left";
   let y = 678;
   for (const [i, plate] of state.ledger.entries()) {
     ctx.fillStyle = "#886644";
     ctx.font = "22px Georgia, serif";
-    ctx.fillText(String(i + 1).padStart(2, "0"), 82, y);
+    const painting =
+      plate.arrangement && paintings.get(plate.arrangement.recipe);
+    if (painting && plate.arrangement)
+      drawPlatter(ctx, plate.arrangement, painting, y - 8);
+    else ctx.fillText(String(i + 1).padStart(2, "0"), 82, y);
     ctx.fillStyle = "#28382a";
     ctx.font = "32px Georgia, serif";
     const dishLines = wrap(ctx, plate.dish, 715);

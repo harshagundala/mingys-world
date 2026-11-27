@@ -1,0 +1,645 @@
+.trol {
+  max-width: 1190px;
+  margin: clamp(12px, 2.7vw, 40px) auto 54px;
+  padding: 0 clamp(12px, 3.3vw, 45px);
+  color: #302a23;
+  font-family: DM, Arial, sans-serif;
+}
+.trol-view {
+  height: clamp(220px, 29vw, 358px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #24201c;
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 0 1px #4a3826;
+}
+.trol-car-scene,
+.trol-photo,
+.trol-vignette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.trol-car-scene {
+  animation: trol-reveal 0.76s cubic-bezier(0.14, 0.54, 0.28, 1) both;
+  transform-origin: center 56%;
+}
+.trol-photo {
+  object-fit: cover;
+  object-position: center 60%;
+  animation: trol-sway 8s ease-in-out infinite alternate;
+  transform-origin: 50% 58%;
+}
+.trol-vignette {
+  background:
+    linear-gradient(90deg, #21191296, transparent 48%, #171b2040),
+    linear-gradient(0deg, #20190f6e, transparent 48%);
+  pointer-events: none;
+}
+.trol-view-count {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #ffefc7;
+  background: #282a25dd;
+  border: 1px solid #d1af6b66;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.trol-window-title {
+  position: absolute;
+  left: clamp(19px, 3.1vw, 43px);
+  bottom: clamp(20px, 2.7vw, 41px);
+  color: #fff1cd;
+  max-width: 55%;
+  text-shadow: 0 2px 11px #181008;
+  z-index: 2;
+}
+.trol-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.trol-window-title h1 {
+  font:
+    400 clamp(35px, 4.4vw, 65px)/1.03 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.052em;
+  margin: 8px 0 0;
+}
+.trol-cart {
+  position: absolute;
+  left: 52%;
+  bottom: -12px;
+  width: clamp(148px, 27%, 330px);
+  height: 29%;
+  transform: translateX(calc(-50% + var(--trol-lane) * 44%))
+    rotate(calc(var(--trol-lane) * -1.6deg));
+  transition: transform 0.55s cubic-bezier(0.16, 0.76, 0.27, 1);
+  filter: drop-shadow(0 7px 7px #110c09af);
+}
+.trol-cartwood {
+  position: absolute;
+  inset: auto 0 0;
+  height: 27%;
+  border: 1px solid #382217;
+  border-radius: 21% 21% 0 0;
+  background: linear-gradient(
+    #e6b675,
+    #977044 10%,
+    #8a522e 15%,
+    #d4965b 22%,
+    #68472e 28%,
+    #754a2f 35%,
+    #36261e 69%,
+    #503828
+  );
+  box-shadow: 0 -3px 4px #3322195c;
+}
+.trol-handrail {
+  position: absolute;
+  inset: 53% 0 -20%;
+  z-index: 2;
+  border: 6px solid #9c743d;
+  border-radius: 19% 19% 0 0;
+  box-shadow:
+    0 -2px 1px #e4bd74,
+    inset 0 2px 1px #523718;
+  transform: rotateX(20deg);
+}
+.trol-tin {
+  position: absolute;
+  width: 32%;
+  height: 33%;
+  bottom: 19%;
+  border-radius: 8% 8% 28% 25%;
+  background: linear-gradient(
+    100deg,
+    #39403d,
+    #bab6a1 9%,
+    #6c7067 20%,
+    #9a9480 39%,
+    #d5cbb4 52%,
+    #5d6157 72%,
+    #444b45
+  );
+  box-shadow: inset 0 -3px 1px #4c483b;
+}
+.trol-tin:before {
+  content: "";
+  position: absolute;
+  inset: -39% -1% 40%;
+  border-radius: 49% 55% 25% 25%;
+  background: radial-gradient(
+    at 28% 8%,
+    #f8e9cd,
+    #b9aa8d 25%,
+    #928c76 34%,
+    #63695f 60%,
+    #c8bea7 84%,
+    #7b7465
+  );
+  border: 1px solid #b6af9a;
+}
+.trol-tin i {
+  position: absolute;
+  left: 44%;
+  top: -51%;
+  width: 13%;
+  height: 18%;
+  border-radius: 40%;
+  box-shadow: 0 2px 0 #6b5339;
+  background: linear-gradient(110deg, #8d6a35, #ecd7a4 50%, #806437);
+}
+.trol-tin.first {
+  left: 7%;
+}
+.trol-tin.second {
+  left: 32%;
+  bottom: 34%;
+  transform: scale(0.79);
+  filter: brightness(0.86);
+}
+.trol-parcel {
+  position: absolute;
+  right: 9%;
+  bottom: 21%;
+  width: 37%;
+  height: 42%;
+  transform: skewY(5deg) rotate(-3deg);
+  border: 1px solid #5f432a;
+  background: linear-gradient(
+    165deg,
+    #d4ac71 0 11%,
+    #977243 12% 16%,
+    #ad8656 17% 47%,
+    #9f794a 62%,
+    #79603e
+  );
+  box-shadow:
+    inset -5px 0 0 #8e643a,
+    inset 0 -4px 0 #785637;
+}
+.trol-parcel i {
+  display: block;
+  height: 100%;
+  width: 8%;
+  margin-left: 57%;
+  background: linear-gradient(90deg, #665342, #c8b991, #b8aa84);
+}
+.trol-parcel:after {
+  content: "";
+  position: absolute;
+  inset: 10% 0 auto;
+  height: 4%;
+  background: #b0a984;
+}
+.trol-in-motion .trol-cart {
+  animation: trol-roll 0.8s ease-out;
+}
+.trol-invite {
+  position: absolute;
+  left: 56%;
+  top: 14%;
+  width: clamp(155px, 20vw, 245px);
+  aspect-ratio: 1.55;
+  color: #4a302c;
+  background: #eee0ba;
+  border: 5px double #a19060;
+  outline: 3px solid #e6d6af;
+  box-shadow: 0 12px 25px #24160d99;
+  transform: rotate(-6deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  animation: trol-card 0.7s both;
+}
+.trol-invite span {
+  font:
+    italic 12px Georgia,
+    serif;
+}
+.trol-invite b {
+  font:
+    400 clamp(18px, 2.1vw, 29px)/1.05 Fraunces,
+    Georgia,
+    serif;
+}
+.trol-invite svg {
+  color: #966d36;
+}
+.trol-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr);
+  gap: clamp(20px, 3.2vw, 56px);
+  padding: clamp(20px, 2.65vw, 38px);
+  background: #f7efdb;
+  border: 1px solid #ccbb93;
+  border-top: 3px double #aa8f62;
+  box-shadow: 0 12px 30px #201a1112;
+}
+.trol-instrument > .trol-kicker,
+.trol-signal > .trol-kicker {
+  color: #735536;
+}
+.trol-instrument h2 {
+  font:
+    400 clamp(28px, 3vw, 43px)/1.1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 7px 0 9px;
+}
+.trol-story,
+.trol-instruction,
+.trol-status,
+.trol-brake-msg {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.trol-story {
+  color: #473c2f;
+}
+.trol-instruction {
+  color: #655641;
+  margin: 8px 0 13px;
+}
+.trol-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.trol-controls button,
+.trol-send,
+.trol-primary {
+  font:
+    600 13px/1.25 DM,
+    Arial,
+    sans-serif;
+  color: #3f3326;
+  cursor: pointer;
+}
+.trol-controls button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 39px;
+  background: #fffaf0;
+  border: 1px solid #bdaa86;
+  border-radius: 4px;
+  padding: 7px;
+}
+.trol button:focus-visible {
+  outline: 3px solid #b5662e;
+  outline-offset: 2px;
+}
+.trol button:disabled {
+  cursor: default;
+}
+.trol-controls button:disabled {
+  opacity: 0.65;
+}
+.trol-controls button.set {
+  background: #29483e;
+  border-color: #335449;
+  color: #faf4dd;
+  opacity: 1;
+}
+.trol-controls button:not(:disabled):hover,
+.trol-send:not(:disabled):hover {
+  background: #f2e3be;
+}
+.trol-rail {
+  height: 41px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-bottom: 2px;
+}
+.trol-track {
+  position: absolute;
+  left: 16.66%;
+  right: 16.66%;
+  border-top: 3px solid #695341;
+  border-bottom: 2px solid #c6a56d;
+  background: #978261;
+  box-shadow: 0 1px 0 #fff8ea;
+}
+.trol-rail > i {
+  width: 5px;
+  height: 7px;
+  background: #715c42;
+  border: 1px solid #dac398;
+  z-index: 1;
+}
+.trol-knob {
+  touch-action: none;
+  position: absolute;
+  width: 32px;
+  height: 30px;
+  top: 5px;
+  transform: translateX(-50%);
+  border: 1px solid #73532d;
+  border-radius: 46% 46% 42% 42%;
+  background: radial-gradient(
+    ellipse at 37% 18%,
+    #fff0ad,
+    #d3ad66 21%,
+    #a6814a 38%,
+    #77582f 64%,
+    #b59a65 85%
+  );
+  z-index: 2;
+  cursor: grab;
+  box-shadow: 0 3px 2px #5e4a2b60;
+  transition: left 0.12s;
+}
+.trol-knob:active {
+  cursor: grabbing;
+}
+.trol-knob:before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.trol-gear button {
+  min-height: 68px;
+  flex-direction: column;
+  gap: 6px;
+}
+.trol-gear button i {
+  color: #876134;
+  font-style: normal;
+}
+.trol-gear button.set i {
+  color: #f6d38f;
+}
+.trol-signal {
+  padding-left: clamp(18px, 2.7vw, 38px);
+  border-left: 1px dashed #bda981;
+  align-self: stretch;
+}
+.trol-signal p {
+  font:
+    400 clamp(18px, 1.65vw, 23px)/1.38 Georgia,
+    serif;
+  margin: 10px 0 13px;
+  color: #51412e;
+}
+.trol-send,
+.trol-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 4px;
+  background: #fffaed;
+  border: 1px solid #b7a481;
+  padding: 9px 12px;
+}
+.trol-primary {
+  background: #29483e;
+  color: #fff5d7;
+  border-color: #284239;
+  margin-top: 14px;
+}
+.trol-sent,
+.trol-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #49624c;
+  font-size: 12px;
+}
+.trol-status {
+  margin: 10px 0 0;
+}
+.trol-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8e6b3d;
+}
+.trol-incoming {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 15px;
+  background: #e6e6d0;
+  color: #42523a;
+  padding: 11px 12px;
+  border-radius: 3px;
+}
+.trol-incoming svg {
+  flex: none;
+  margin-top: 2px;
+}
+.trol-signal .trol-incoming p,
+.trol-signal .trol-landed,
+.trol-brake-msg {
+  font:
+    400 13px/1.45 DM,
+    Arial,
+    sans-serif;
+  margin: 0;
+}
+.trol-signal .trol-landed {
+  margin-top: 18px;
+  padding-top: 13px;
+  color: #6a5a46;
+  border-top: 1px solid #d1c4a5;
+  font-style: italic;
+}
+.trol-brake-msg {
+  margin-top: 10px;
+  color: #835026;
+}
+@keyframes trol-sway {
+  from {
+    transform: scale(1.035) translate(-0.3%, 0) rotate(-0.14deg);
+  }
+  to {
+    transform: scale(1.035) translate(0.3%, -0.2%) rotate(0.14deg);
+  }
+}
+@keyframes trol-reveal {
+  from {
+    transform: scale(1.1);
+    filter: brightness(0.5);
+  }
+  to {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes trol-roll {
+  0% {
+    translate: 0 12px;
+    scale: 1.11;
+  }
+  45% {
+    translate: 0 -4px;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes trol-card {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 720px) {
+  .trol-desk {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .trol-signal {
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px dashed #bda981;
+  }
+  .trol-view-count {
+    right: 12px;
+    top: 11px;
+  }
+  .trol-photo {
+    object-position: 55% 50%;
+  }
+  .trol-window-title {
+    bottom: 16px;
+  }
+  .trol-view {
+    height: 220px;
+  }
+  .trol-cart {
+    left: 65%;
+  }
+  .trol-invite {
+    left: auto;
+    right: 8%;
+    top: 28%;
+  }
+}
+@media (max-width: 410px) {
+  .trol-controls button {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .trol-desk {
+    padding: 16px;
+  }
+  .trol-window-title h1 {
+    font-size: 32px;
+  }
+  .trol-invite {
+    right: 5%;
+    width: 138px;
+  }
+  .trol-view-count {
+    font-size: 11px;
+  }
+  .trol-gear button {
+    padding: 6px 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trol *,
+  .trol *:before,
+  .trol *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.trol-brass-brake,
+.trol-catcher,
+.trol-cartbell {
+  position: absolute;
+  transition: transform 0.45s ease;
+}
+.trol-brass-brake {
+  height: 37%;
+  width: 2.3%;
+  bottom: 20%;
+  right: 2%;
+  transform-origin: center bottom;
+  transform: rotate(13deg);
+  border-radius: 35% 35% 15% 15%;
+  background: linear-gradient(90deg, #6a5131, #f7dea9, #856e47);
+  box-shadow: 0 -4px 0 1px #38291d;
+}
+.trol-cart.gear-brake .trol-brass-brake {
+  transform: rotate(44deg);
+}
+.trol-catcher {
+  height: 46%;
+  width: 2%;
+  bottom: 25%;
+  left: 5%;
+  background: linear-gradient(90deg, #453f37, #b1a490, #70614a);
+  transform-origin: 50% 100%;
+  transform: rotate(-50deg);
+}
+.trol-catcher:before {
+  content: "";
+  position: absolute;
+  top: -19%;
+  left: 0;
+  width: 180%;
+  height: 22%;
+  border: 3px solid #b99d6c;
+  border-bottom-color: transparent;
+  border-radius: 65% 70% 0 0;
+}
+.trol-cart.gear-catch .trol-catcher {
+  transform: rotate(-12deg) scaleY(1.36);
+}
+.trol-cartbell {
+  height: 18%;
+  width: 9%;
+  bottom: 23%;
+  left: 2%;
+  border-radius: 45% 47% 18% 17%;
+  background: linear-gradient(100deg, #705425, #e4c579, #b2904f 53%, #5d4725);
+  border-bottom: 2px solid #6d542d;
+  transform-origin: 50% 12%;
+}
+.trol-cart.gear-bell .trol-cartbell {
+  animation: trol-ring 0.65s ease-in-out 2;
+}
+@keyframes trol-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-20deg);
+  }
+  70% {
+    transform: rotate(16deg);
+  }
+}

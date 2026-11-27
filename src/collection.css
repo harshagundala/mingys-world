@@ -57,9 +57,9 @@ a:focus-visible {
 }
 .collection-shelf {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 42px;
-  max-width: 874px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 42px);
+  max-width: 1220px;
   margin: 38px auto 0;
 }
 .collection-card {
@@ -183,8 +183,8 @@ a:focus-visible {
 @media (min-width: 1500px) {
   .collection-shelf {
     margin-top: 65px;
-    max-width: 940px;
-    gap: 50px;
+    max-width: 1280px;
+    gap: 42px;
   }
 }
 @media (max-width: 650px) {

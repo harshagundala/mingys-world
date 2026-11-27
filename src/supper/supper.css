@@ -1,0 +1,522 @@
+.supper-lobby,
+.supper-car {
+  --rail-ink: #18221f;
+  --rail-paper: #f3e5c6;
+  --rail-gold: #d4b57a;
+  font-family: DM, Arial, sans-serif;
+}
+.supper-lobby {
+  isolation: isolate;
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 100px clamp(30px, 7vw, 122px) 68px;
+  color: #fff4d9;
+  background: #101b19;
+}
+.supper-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.supper-landscape img {
+  width: 80%;
+  height: 100%;
+  position: absolute;
+  right: 0;
+  object-fit: cover;
+  object-position: 54% 56%;
+  animation: train-approach 1.6s ease-out both;
+}
+.supper-landscape:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #101b19 0%,
+      #101b19f2 17%,
+      #101b19c7 29%,
+      #101b1966 42%,
+      #101b1900 57%
+    ),
+    linear-gradient(
+      0deg,
+      #121c1c77,
+      transparent 27%,
+      transparent 89%,
+      #17212620
+    );
+}
+@keyframes train-approach {
+  from {
+    opacity: 0.4;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.supper-back {
+  position: absolute;
+  top: clamp(24px, 5.5vh, 58px);
+  left: clamp(30px, 7vw, 122px);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  text-decoration: none;
+  color: #f5edd8ca;
+  font-size: 14px;
+}
+.supper-back:hover {
+  color: #fff;
+}
+.departure-panel {
+  width: min(445px, 43vw);
+}
+.departure-legend {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 600;
+  color: #dfbc7e;
+  font-size: 10px;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+}
+.departure-legend i {
+  height: 1px;
+  width: 25px;
+  background: #bd9d62;
+}
+.departure-panel h1 {
+  font-family: Fraunces, Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(80px, 7.9vw, 138px);
+  letter-spacing: -0.074em;
+  line-height: 0.83;
+  margin: 30px 0 24px;
+  color: #fff0cf;
+  text-shadow: 0 2px 12px #13221f22;
+}
+.departure-panel h1 em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.087em;
+}
+.departure-panel > p {
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.55;
+  color: #e4e1d2;
+  max-width: 275px;
+  margin: 0 0 30px;
+}
+.supper-ticket {
+  max-width: 300px;
+  border-top: 1px solid #c2ac8659;
+  padding-top: 17px;
+}
+.ticket-heading {
+  color: #e8d6b3;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 11px;
+}
+.supper-seats {
+  display: flex;
+  gap: 7px;
+}
+.supper-seats button {
+  cursor: pointer;
+  flex: 1;
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #15201de8;
+  border: 1px solid #b4a68b73;
+  color: #eae0ce;
+  border-radius: 3px;
+  font-size: 14px;
+}
+.supper-seats button[aria-pressed="true"] {
+  background: #f3e2bc;
+  color: #272a24;
+  border-color: #f3e2bc;
+}
+.seat-dot {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #b6a88b;
+  border-radius: 50%;
+}
+.board-button {
+  margin-top: 9px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 48px;
+  color: #fff4da;
+  background: #813a2b;
+  border: 1px solid #bf7854;
+  border-radius: 3px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.board-button:hover {
+  background: #984835;
+}
+.board-button:disabled,
+.supper-seats button:disabled {
+  cursor: wait;
+}
+.supper-ticket .boarding-error {
+  line-height: 1.4;
+  color: #ffdfb9;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.supper-car {
+  min-height: 100svh;
+  background: #f6eddc;
+  color: #29281f;
+}
+.supper-bar {
+  min-height: 59px;
+  padding: 8px clamp(12px, 3vw, 52px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #182822;
+  color: #f6ebd2;
+  position: relative;
+  z-index: 5;
+  border-bottom: 1px solid #b28e59;
+}
+.supper-collection-link,
+.rail-icon {
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #c3ae7b55;
+  color: inherit;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  text-decoration: none;
+}
+.rail-icon svg,
+.supper-collection-link svg {
+  width: 16px;
+  height: 16px;
+}
+.supper-collection-link:hover,
+.rail-icon:hover,
+.rail-icon[aria-pressed="true"] {
+  background: #35473a;
+  color: #ffedb9;
+}
+.rail-icon:disabled {
+  opacity: 0.5;
+}
+.car-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font:
+    400 23px/1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.car-name svg {
+  color: #dab778;
+}
+.supper-tools,
+.supper-crew,
+.supper-media,
+.crew-pictures {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.supper-tools {
+  margin-left: auto;
+}
+.supper-presence {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #e7dcc3;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+.supper-presence i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d6a56b;
+}
+.supper-presence.together i {
+  background: #abd7a1;
+}
+.supper-crew {
+  position: relative;
+}
+.crew-pictures figure {
+  position: relative;
+  background: #22372d;
+  margin: 0;
+  width: 62px;
+  height: 43px;
+  border: 1px solid #bc995e;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.crew-pictures img,
+.crew-pictures video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.crew-pictures figure:has(video[aria-label^="Your"]) video {
+  transform: scaleX(-1);
+}
+.crew-pictures figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 3px 1px;
+  color: white;
+  background: linear-gradient(transparent, #000a);
+  font-size: 8px;
+}
+.supper-invite {
+  position: relative;
+}
+.invite-note,
+.manual-invite,
+.rail-problem {
+  background: #fff5dd;
+  color: #31291d;
+  position: absolute;
+  border: 1px solid #a78a61;
+  border-radius: 4px;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  box-shadow: 0 4px 18px #211b1640;
+}
+.invite-note {
+  white-space: nowrap;
+}
+.manual-invite {
+  width: 230px;
+}
+.manual-invite input {
+  margin-top: 5px;
+  width: 100%;
+  font: inherit;
+}
+.rail-problem {
+  width: min(300px, 75vw);
+  line-height: 1.4;
+  right: 0;
+}
+.rail-problem button {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  color: #69422e;
+  cursor: pointer;
+}
+.kitchen-opening {
+  padding: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .supper-lobby {
+    align-items: flex-end;
+    padding: clamp(230px, 38svh, 370px) 8vw 38px;
+  }
+  .supper-back {
+    left: 8vw;
+    top: 24px;
+    text-shadow: 0 1px 6px #000;
+  }
+  .supper-landscape img {
+    width: 100%;
+    height: 66%;
+    object-position: center 50%;
+  }
+  .supper-landscape:after {
+    background:
+      linear-gradient(
+        0deg,
+        #101b19 29%,
+        #101b19e8 38%,
+        #101b1988 56%,
+        transparent 73%
+      ),
+      linear-gradient(180deg, #09191270, transparent 16%);
+  }
+  .departure-panel {
+    width: 100%;
+  }
+  .departure-panel h1 {
+    font-size: clamp(65px, 12.7vw, 86px);
+    margin: 14px 0 10px;
+    line-height: 0.96;
+  }
+  .departure-panel h1 br {
+    display: initial;
+  }
+  .departure-panel h1 em {
+    margin-right: 0.1em;
+  }
+  .departure-panel > p {
+    max-width: 290px;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  .supper-ticket {
+    max-width: 340px;
+  }
+  .departure-legend {
+    font-size: 9px;
+  }
+  .supper-bar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .car-name {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .car-name > svg {
+    display: none;
+  }
+  .supper-tools {
+    gap: 4px;
+  }
+  .supper-crew {
+    gap: 3px;
+  }
+  .supper-media {
+    gap: 4px;
+  }
+  .supper-presence {
+    font-size: 11px;
+    margin-right: 5px;
+  }
+  .rail-icon,
+  .supper-collection-link {
+    height: 32px;
+    width: 32px;
+  }
+  .supper-crew:has(.crew-pictures) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 510px) {
+  .supper-bar {
+    padding: 8px 12px;
+    min-height: 48px;
+  }
+  .car-name {
+    font-size: 16px;
+  }
+  .supper-crew {
+    position: static;
+  }
+  .supper-presence {
+    font-size: 10px;
+    gap: 4px;
+    max-width: 88px;
+    white-space: normal;
+    line-height: 1.1;
+  }
+  .crew-pictures {
+    position: absolute;
+    right: 8px;
+    top: 100%;
+    gap: 3px;
+  }
+  .crew-pictures figure {
+    width: 40px;
+    height: 30px;
+  }
+  .rail-icon,
+  .supper-collection-link {
+    width: 29px;
+    height: 29px;
+  }
+  .rail-icon svg,
+  .supper-collection-link svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supper-landscape img {
+    animation: none;
+  }
+}
+.keepsake-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+.keepsake-download,
+.keepsake-new {
+  font:
+    600 14px DM,
+    sans-serif;
+  cursor: pointer;
+}
+.keepsake-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #94674b;
+  background: #6c352a;
+  border-radius: 4px;
+  color: #fff2d6;
+  padding: 12px 17px;
+}
+.keepsake-new {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 11px;
+}
+.keepsake-actions > span {
+  font-size: 12px;
+  flex-basis: 100%;
+  text-align: center;
+}

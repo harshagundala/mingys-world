@@ -44,6 +44,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/gravy-train",
+      "destination": "/index.html"
+    },
+    {
       "source": "/last-light",
       "destination": "/index.html"
     }

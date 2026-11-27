@@ -382,3 +382,36 @@ test("failed capture clears its in-flight entry so a later permission retry work
   assert.equal(m.stream.getVideoTracks().length, 1);
   m.disconnect();
 });
+
+test("leaving during a permission prompt retires arriving capture tracks", async () => {
+  const m = setup(0);
+  m.unlock = async () => {};
+  let finish;
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      mediaDevices: {
+        getUserMedia() {
+          return new Promise((resolve) => {
+            finish = resolve;
+          });
+        },
+      },
+    },
+  });
+  const request = m.enable("camera");
+  await Promise.resolve();
+  m.stop();
+  const track = {
+    kind: "video",
+    stopped: false,
+    stop() {
+      this.stopped = true;
+    },
+  };
+  finish(new Stream([track]));
+  await request;
+  assert.equal(track.stopped, true);
+  assert.equal(m.cameraOn, false);
+  assert.equal(m.stream.getTracks().length, 0);
+});

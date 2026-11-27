@@ -16,6 +16,14 @@ const titles = [
     image: "/posters/last-light.webp",
     light: false,
   },
+  {
+    id: "gravy-train",
+    number: "03",
+    title: "The Gravy Train",
+    genre: "A Thanksgiving dining car for two",
+    image: "/posters/gravy-train.webp",
+    light: false,
+  },
 ];
 export default function Collection() {
   return (
